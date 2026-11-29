@@ -158,6 +158,8 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'quote', bad: ['報價'], good: '名言' }, // a quote from Mark Twain 誤入商業語感
   { en: 'toll', bad: ['可怕收費'], good: '代價沉重' }, // the terrible toll of...
   { en: 'day in and day out', bad: ['在當天和一天中'], good: '日復一日' },
+  { en: 'speak ill of', bad: ['生病'], good: '說壞話' }, // 2026-11-30 Treasure TED：ill 誤譯「生病」
+  { en: 'perfectly well', bad: ['完美地知道'], good: '心知肚明' },
   { en: 'taking your family', bad: ['服用你的家人'], good: '建立你的家庭' }, // take 誤譯
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
