@@ -167,6 +167,8 @@ const PHRASE_FIXES: PhraseFix[] = [
     good: '一路睡上頂層',
   },
   { en: 'getting enough sleep', bad: ['睡得很快'], good: '睡足覺' }, // enough 被誤譯
+  { en: 'deaf and dumb', bad: ['聾人和愚蠢'], good: '聾啞人士' }, // 2026-12-01 Hyeonseo Lee TED：dumb 誤譯「愚蠢」（過時歧視語）
+  { en: 'half the battle', bad: ['只有一半更好'], good: '成功的一半' },
   { en: 'taking your family', bad: ['服用你的家人'], good: '建立你的家庭' }, // take 誤譯
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
