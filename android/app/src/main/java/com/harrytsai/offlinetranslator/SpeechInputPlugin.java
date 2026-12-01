@@ -19,6 +19,7 @@ import com.k2fsa.sherpa.onnx.OfflineRecognizer;
 import com.k2fsa.sherpa.onnx.OfflineRecognizerConfig;
 import com.k2fsa.sherpa.onnx.OfflineSenseVoiceModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineStream;
+import com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig;
 import com.k2fsa.sherpa.onnx.SileroVadModelConfig;
 import com.k2fsa.sherpa.onnx.SpeechSegment;
@@ -1147,6 +1148,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private volatile String liveLanguage = "zh";
     /** 本輪即時翻譯用的是 Whisper（非 SenseVoice 語言）還是 SenseVoice */
     private volatile boolean liveUseWhisper = false;
+    private volatile boolean liveUseParakeet = false;
 
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
@@ -1293,6 +1295,167 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         call.resolve(ret);
     }
 
+    // ----- 多語引擎 2：Parakeet TDT 0.6B v3（NVIDIA，25 歐語 int8，比 Whisper small 快 4.5 倍且更準）-----
+    // 檔案結構：encoder/decoder/joiner int8 + tokens.txt，走 OfflineTransducerModelConfig（transducer 欄位）
+    // 注意：模型頁明確警告「長音訊整段解碼 WER 會爆到 66%」——必須靠 VAD 在靜音處切段（現有架構已是），
+    // 不可改用固定窗口切（會重現「ments clustered」式斷頭句）。
+    private static final String PARAKEET_REPO =
+            "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/main/";
+    private OfflineRecognizer parakeetRecognizer;
+    private String parakeetRecognizerKey = "";
+
+    /** Parakeet 支援的 25 歐語（nvidia/parakeet-tdt-0.6b-v3 官方清單；不含中文/日文/韓文） */
+    private static boolean parakeetSupports(String language) {
+        if (language == null) return false;
+        switch (language) {
+            case "en": case "es": case "fr": case "de": case "it": case "pt":
+            case "ru": case "pl": case "tr": case "nl": case "uk": case "vi":
+            case "th": case "id": case "ms": case "da": case "no": case "sv":
+            case "fi": case "cs": case "sk": case "hr": case "hu": case "ro":
+            case "el":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private File parakeetDir() {
+        return new File(getContext().getFilesDir(), "parakeet-tdt-v3");
+    }
+
+    private File parakeetEncFile() {
+        return new File(parakeetDir(), "encoder.int8.onnx");
+    }
+
+    private File parakeetDecFile() {
+        return new File(parakeetDir(), "decoder.int8.onnx");
+    }
+
+    private File parakeetJoinerFile() {
+        return new File(parakeetDir(), "joiner.int8.onnx");
+    }
+
+    private File parakeetTokensFile() {
+        return new File(parakeetDir(), "tokens.txt");
+    }
+
+    /** Parakeet 是否已安裝（四檔齊全且大小合理） */
+    private boolean parakeetInstalled() {
+        File e = parakeetEncFile();
+        File d = parakeetDecFile();
+        File j = parakeetJoinerFile();
+        File t = parakeetTokensFile();
+        return e.exists() && e.length() > 400_000_000   // encoder 652MB
+                && d.exists() && d.length() > 5_000_000 // decoder 11.8MB
+                && j.exists() && j.length() > 2_000_000 // joiner 6.4MB
+                && t.exists() && t.length() > 50_000;   // tokens 94KB
+    }
+
+    /** Parakeet 模型狀態（供 packs 頁） */
+    @PluginMethod
+    public void parakeetModelStatus(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("installed", parakeetInstalled());
+        long bytes = 0;
+        for (File f : new File[]{parakeetEncFile(), parakeetDecFile(), parakeetJoinerFile(), parakeetTokensFile()}) {
+            if (f.exists()) bytes += f.length();
+        }
+        ret.put("sizeMb", Math.round(bytes / 1_000_000.0));
+        call.resolve(ret);
+    }
+
+    /** 下載 Parakeet 模型（約 671MB） */
+    @PluginMethod
+    public void downloadParakeetModel(PluginCall call) {
+        new Thread(() -> {
+            try {
+                File dir = parakeetDir();
+                if (!dir.exists() && !dir.mkdirs()) throw new Exception("無法建立模型目錄");
+                String[] files = {
+                        "encoder.int8.onnx",
+                        "decoder.int8.onnx",
+                        "joiner.int8.onnx",
+                        "tokens.txt",
+                };
+                for (String name : files) {
+                    File part = new File(dir, name + ".part");
+                    downloadTo(PARAKEET_REPO + name, part, name);
+                    File dest = new File(dir, name);
+                    if (dest.exists() && !dest.delete()) throw new Exception("無法覆寫舊檔");
+                    if (!part.renameTo(dest)) throw new Exception("更名失敗：" + name);
+                }
+                JSObject ret = new JSObject();
+                ret.put("installed", parakeetInstalled());
+                ret.put("sizeMb", Math.round(
+                        (parakeetEncFile().length() + parakeetDecFile().length()
+                                + parakeetJoinerFile().length() + parakeetTokensFile().length()) / 1_000_000.0));
+                call.resolve(ret);
+            } catch (Exception e) {
+                call.reject("Parakeet 模型下載失敗：" + e.getMessage());
+            }
+        }).start();
+    }
+
+    /** 刪除 Parakeet 模型 */
+    @PluginMethod
+    public void deleteParakeetModel(PluginCall call) {
+        releaseParakeet();
+        boolean ok = true;
+        for (File f : new File[]{parakeetEncFile(), parakeetDecFile(), parakeetJoinerFile(), parakeetTokensFile()}) {
+            if (f.exists() && !f.delete()) ok = false;
+        }
+        JSObject ret = new JSObject();
+        ret.put("deleted", ok);
+        call.resolve(ret);
+    }
+
+    private void releaseParakeet() {
+        if (parakeetRecognizer != null) {
+            try {
+                parakeetRecognizer.release();
+            } catch (Exception ignored) {
+            }
+        }
+        parakeetRecognizer = null;
+        parakeetRecognizerKey = "";
+    }
+
+    /** 載入（或重用）Parakeet 推論器；模型檔變了才重建 */
+    private void ensureParakeet() throws Exception {
+        File e = parakeetEncFile();
+        File d = parakeetDecFile();
+        File j = parakeetJoinerFile();
+        File t = parakeetTokensFile();
+        String key = e.getAbsolutePath() + "|" + e.length();
+        if (parakeetRecognizer != null && key.equals(parakeetRecognizerKey)) return;
+        releaseParakeet();
+
+        FeatureConfig feat = new FeatureConfig();
+        feat.setSampleRate(SAMPLE_RATE);
+        feat.setFeatureDim(80);
+
+        // Parakeet TDT = NeMo transducer（encoder/decoder/joiner 三檔）
+        OfflineTransducerModelConfig td = new OfflineTransducerModelConfig();
+        td.setEncoder(e.getAbsolutePath());
+        td.setDecoder(d.getAbsolutePath());
+        td.setJoiner(j.getAbsolutePath());
+
+        OfflineModelConfig mc = new OfflineModelConfig();
+        mc.setTransducer(td);
+        mc.setTokens(t.getAbsolutePath());
+        mc.setNumThreads(2);
+        mc.setModelType("nemo_transducer");
+        mc.setProvider("cpu");
+        mc.setDebug(false);
+
+        OfflineRecognizerConfig cfg = new OfflineRecognizerConfig();
+        cfg.setFeatConfig(feat);
+        cfg.setModelConfig(mc);
+        // assetManager 一律 null（模型在檔案系統上，同 Whisper/SenseVoice 的教訓）
+        parakeetRecognizer = new OfflineRecognizer(null, cfg);
+        parakeetRecognizerKey = key;
+    }
+
     private void releaseWhisper() {
         if (whisperRecognizer != null) {
             try {
@@ -1420,12 +1583,36 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             call.reject("尚未下載句切模型，請先下載");
             return;
         }
-        // 語言決定用哪顆引擎：中英日韓粵走 SenseVoice，其餘走 Whisper 多語（尺寸由前端指定）
+        // 語言決定用哪顆引擎：
+        // 中英日韓粵走 SenseVoice；Parakeet 已安裝且支援該語言（25 歐語）時優先走 Parakeet
+        // （比 Whisper small 快 4.5 倍且更準）；其餘走 Whisper 多語（尺寸由前端指定）
         final String whisperSize = call.getString("whisperSize", "base");
-        final boolean useWhisper = !senseVoiceSupports(language);
+        final String asrEngine = call.getString("asrEngine", "auto"); // auto | whisper | parakeet
+        final boolean useParakeet;
+        final boolean useWhisper;
+        if (!senseVoiceSupports(language)) {
+            if ("whisper".equals(asrEngine)) {
+                useParakeet = false;
+                useWhisper = true;
+            } else if (parakeetSupports(language) && parakeetInstalled()) {
+                useParakeet = true;   // auto 且 Parakeet 可用 → 優先
+                useWhisper = false;
+            } else {
+                useParakeet = false;
+                useWhisper = true;
+            }
+        } else {
+            useParakeet = false;
+            useWhisper = false;
+        }
         if (useWhisper) {
             if (!validWhisperSize(whisperSize) || !whisperInstalled(whisperSize)) {
                 call.reject("「" + language + "」需要多語模型（" + whisperSize + "），請先下載");
+                return;
+            }
+        } else if (useParakeet) {
+            if (!parakeetInstalled()) {
+                call.reject("「" + language + "」需要 Parakeet 模型，請先下載");
                 return;
             }
         } else if (!svModelFile().exists() || !svTokensFile().exists()) {
@@ -1433,13 +1620,16 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             return;
         }
         try {
-            if (useWhisper) {
+            if (useParakeet) {
+                ensureParakeet();
+            } else if (useWhisper) {
                 ensureWhisper(whisperSize, language);
                 liveWhisperSize = whisperSize;
             } else {
                 ensureSenseVoice(language); // 首次會載入約 240MB 模型，需數秒
             }
             liveUseWhisper = useWhisper;
+            liveUseParakeet = useParakeet;
         } catch (Exception e) {
             call.reject("語音模型載入失敗：" + e.getMessage());
             return;
@@ -1658,7 +1848,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             if (samples.length < SAMPLE_RATE / 4) continue;                   // <0.25s 丟棄
             long t0 = System.currentTimeMillis();
             String text = "";
-            final OfflineRecognizer rec = liveUseWhisper ? whisperRecognizer : svRecognizer;
+            final OfflineRecognizer rec = liveUseParakeet ? parakeetRecognizer
+                    : (liveUseWhisper ? whisperRecognizer : svRecognizer);
             try {
                 if (rec == null) throw new IllegalStateException("推論器未就緒");
                 OfflineStream st = rec.createStream();
@@ -1683,7 +1874,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             android.util.Log.i("SpeechInputPlugin",
                     String.format("liveSegment agc=%.1f segRms=%.4f len=%d ms=%d engine=%s text=%s",
                             liveGain, rmsOf(samples), samples.length, ms,
-                            liveUseWhisper ? ("whisper-" + liveWhisperSize) : "sensevoice", text.trim()));
+                            liveUseParakeet ? "parakeet-v3"
+                                    : (liveUseWhisper ? ("whisper-" + liveWhisperSize) : "sensevoice"), text.trim()));
             JSObject p = new JSObject();
             p.put("text", text.trim());
             p.put("language", liveLanguage);
@@ -1698,6 +1890,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         // 收掉進行中的即時翻譯、錄音與轉寫
         stopLiveInternal();
         releaseWhisper();
+        releaseParakeet();
         recording = false;
         try {
             if (audioRecord != null) {

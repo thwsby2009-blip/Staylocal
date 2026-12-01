@@ -34,6 +34,8 @@ import {
   getLiveModelStatus,
   downloadVadModel,
   downloadWhisperModel,
+  getParakeetModelStatus,
+  downloadParakeetModel,
   startLiveTranslation,
   stopLiveTranslation,
   addLiveSegmentListener,
@@ -106,6 +108,10 @@ function App() {
   const [vadBusy, setVadBusy] = useState(false)
   const [whisperBusy, setWhisperBusy] = useState(false)
   const [whisperProgress, setWhisperProgress] = useState<number | null>(null)
+  // Parakeet TDT 0.6B v3（25 歐語，比 Whisper small 快 4.5 倍且更準；裝了自動優先）
+  const [parakeetInstalled, setParakeetInstalled] = useState(false)
+  const [parakeetBusy, setParakeetBusy] = useState(false)
+  const [parakeetProgress, setParakeetProgress] = useState<number | null>(null)
   // 多語模型品質（tiny/base/small）：記在裝置上，重啟不重置
   const [whisperSize, setWhisperSize] = useState<WhisperSize>(
     // 實測：base 相似度 0.64／small 0.78（同片對照），故預設 small
@@ -125,6 +131,7 @@ function App() {
   useEffect(() => {
     getAsrModelStatus().then(setAsrStatus)
     getLiveModelStatus().then(setLiveModel)
+    getParakeetModelStatus().then((s) => setParakeetInstalled(!!s?.installed))
   }, [])
 
   // 語言對隨時同步到 ref（事件回呼要用最新的）
@@ -514,6 +521,24 @@ function App() {
     } finally {
       setWhisperBusy(false)
       setWhisperProgress(null)
+    }
+  }
+
+  async function handleDownloadParakeet() {
+    setParakeetBusy(true)
+    setParakeetProgress(0)
+    setLiveError('')
+    setNotice('正在下載 Parakeet 模型（671MB，一次下載）…')
+    try {
+      const mb = await downloadParakeetModel()
+      setParakeetInstalled(true)
+      setNotice(`Parakeet 模型下載完成（${mb}MB）——25 種歐洲語言的即時辨識現在更快更準（自動優先使用）`)
+    } catch (e) {
+      setLiveError(e instanceof Error ? e.message : 'Parakeet 模型下載失敗')
+      setNotice('')
+    } finally {
+      setParakeetBusy(false)
+      setParakeetProgress(null)
     }
   }
 
@@ -909,6 +934,27 @@ function App() {
                   </button>
                 )}
               </div>
+              {!srcIsSvLang && (
+                <p className="asr-model-hint" style={{ marginTop: 8 }}>
+                  🚀 進階：Parakeet 模型（671MB）——25 種歐洲語言（含英文）的辨識比
+                  Whisper 多語模型快 4.5 倍且更準，下載後自動優先使用：
+                  {parakeetInstalled ? '已安裝 ✓' : '未安裝'}
+                  {!parakeetInstalled && (
+                    <>
+                      {' '}
+                      <button
+                        className="asr-model-btn"
+                        onClick={handleDownloadParakeet}
+                        disabled={parakeetBusy || asrBusy || whisperBusy}
+                      >
+                        {parakeetBusy
+                          ? `下載中${parakeetProgress === null ? '…' : ` ${parakeetProgress}%`}`
+                          : '下載 Parakeet（671MB）'}
+                      </button>
+                    </>
+                  )}
+                </p>
+              )}
           </div>
 
           {liveError && <p className="error">{liveError}</p>}
