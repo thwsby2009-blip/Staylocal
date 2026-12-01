@@ -1645,8 +1645,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             // 把相鄰短句併成較長片段可明顯改善
             svc.setMinSilenceDuration(1.2f);
             svc.setMinSpeechDuration(0.25f);
-            // 8 秒上限：Whisper 對過長又模糊的音訊容易進入重複迴圈幻覺
-            svc.setMaxSpeechDuration(8.0f);
+            // 上限依引擎：Parakeet 官方要求 15-20s 切段（模型頁實測：整段解碼 WER 66%，
+            // 15s 切段 14.9%；切太碎會掉句首句尾的詞——2026-12-02 Meg Jay 首測 47% 碎率主因）。
+            // Whisper 8s 上限是為它的重複迴圈幻覺調的；Parakeet 走 liveUseParakeet 分支時用長段。
+            svc.setMaxSpeechDuration(liveUseParakeet ? 15.0f : 8.0f);
 
             VadModelConfig vc = new VadModelConfig();
             vc.setSileroVadModelConfig(svc);
