@@ -530,7 +530,14 @@ function App() {
     setLiveError('')
     setNotice('正在下載 Parakeet 模型（671MB，一次下載）…')
     try {
-      const mb = await downloadParakeetModel()
+      const mb = await downloadParakeetModel((p) => {
+        setParakeetProgress(p.percent >= 0 ? p.percent : null)
+        setNotice(
+          `正在下載 Parakeet 模型：${p.file}${
+            p.percent >= 0 ? `（${p.percent}%）` : ''
+          }`,
+        )
+      })
       setParakeetInstalled(true)
       setNotice(`Parakeet 模型下載完成（${mb}MB）——25 種歐洲語言的即時辨識現在更快更準（自動優先使用）`)
     } catch (e) {

@@ -596,10 +596,18 @@ export async function getParakeetModelStatus(): Promise<{ installed: boolean; si
   }
 }
 
-/** 下載 Parakeet 模型（約 671MB）；回傳大小 MB */
-export async function downloadParakeetModel(): Promise<number> {
-  const r = await SpeechInput.downloadParakeetModel({})
-  return Number(r?.sizeMb ?? 0)
+/** 下載 Parakeet 模型（約 671MB，可傳進度回呼；原生端走 asrDownloadProgress 事件）；回傳大小 MB */
+export async function downloadParakeetModel(
+  onProgress?: (p: AsrDownloadProgress) => void,
+): Promise<number> {
+  downloadHandler = onProgress ?? null
+  await ensureDownloadListener()
+  try {
+    const r = await SpeechInput.downloadParakeetModel({})
+    return Number(r?.sizeMb ?? 0)
+  } finally {
+    downloadHandler = null
+  }
 }
 
 /** 刪除 Parakeet 模型 */
