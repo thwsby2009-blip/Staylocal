@@ -172,6 +172,7 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'step back', bad: ['踩回來'], good: '退一步看' }, // 2026-12-01 Puddicombe TED：比喻字面化
   { en: 'round and round', bad: ['圓滿'], good: '轉個不停' }, // goes round and round 誤譯
   { en: 'left a very demanding job', bad: ['留下了'], good: '離開了' }, // left 雙向（leave a message=留言是對的），必須綁定 job 語境
+  { en: 'out of the air', bad: ['從空氣中拉出來'], good: '憑空捏造' }, // 2026-12-02 Levitin TED：pulled this number out of the air
   { en: 'taking your family', bad: ['服用你的家人'], good: '建立你的家庭' }, // take 誤譯
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
