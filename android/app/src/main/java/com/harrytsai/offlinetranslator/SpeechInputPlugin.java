@@ -1584,23 +1584,23 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             return;
         }
         // 語言決定用哪顆引擎：
-        // 中英日韓粵走 SenseVoice；Parakeet 已安裝且支援該語言（25 歐語）時優先走 Parakeet
-        // （比 Whisper small 快 4.5 倍且更準）；其餘走 Whisper 多語（尺寸由前端指定）
+        // Parakeet（25 歐語）已安裝時優先——比 SenseVoice 的英文（EN 9.0%）與
+        // Whisper small（RTF 0.41）都快且準；未安裝則中英日韓粵走 SenseVoice、
+        // 其餘走 Whisper 多語（尺寸由前端指定）
         final String whisperSize = call.getString("whisperSize", "base");
         final String asrEngine = call.getString("asrEngine", "auto"); // auto | whisper | parakeet
         final boolean useParakeet;
         final boolean useWhisper;
-        if (!senseVoiceSupports(language)) {
-            if ("whisper".equals(asrEngine)) {
-                useParakeet = false;
-                useWhisper = true;
-            } else if (parakeetSupports(language) && parakeetInstalled()) {
-                useParakeet = true;   // auto 且 Parakeet 可用 → 優先
-                useWhisper = false;
-            } else {
-                useParakeet = false;
-                useWhisper = true;
-            }
+        if ("whisper".equals(asrEngine)) {
+            useParakeet = false;
+            useWhisper = true;
+        } else if (parakeetSupports(language) && parakeetInstalled()) {
+            // auto/parakeet：Parakeet 可用就優先（含英文——英文從 SenseVoice 升級到 Parakeet）
+            useParakeet = true;
+            useWhisper = false;
+        } else if (!senseVoiceSupports(language)) {
+            useParakeet = false;
+            useWhisper = true;
         } else {
             useParakeet = false;
             useWhisper = false;

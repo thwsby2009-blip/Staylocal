@@ -498,8 +498,9 @@ export function liveEngineFor(
   whisperInstalled: boolean,
   parakeetInstalled = false,
 ): 'sensevoice' | 'whisper' | 'parakeet' | null {
-  if (senseVoiceLangFor(langCode)) return 'sensevoice'
+  // Parakeet 優先（含英文——比 SenseVoice 的英文更快更準）；未安裝才落到原優先序
   if (parakeetInstalled && parakeetSupports(langCode)) return 'parakeet'
+  if (senseVoiceLangFor(langCode)) return 'sensevoice'
   return whisperInstalled ? 'whisper' : null
 }
 

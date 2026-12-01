@@ -572,8 +572,13 @@ function App() {
       setLiveError('無法查詢模型狀態（請稍後再試）')
       return
     }
-    // 語言 → 引擎：中英日韓粵走 SenseVoice，其餘走 Whisper 多語
-    const engine = liveEngineFor(source, !!status.whisperInstalled?.[whisperSize])
+    // 語言 → 引擎：Parakeet 已安裝且支援就優先（含英文），其次 SenseVoice（中英日韓粵），
+    // 其餘走 Whisper 多語；未安裝多語模型才擋
+    const engine = liveEngineFor(
+      source,
+      !!status.whisperInstalled?.[whisperSize],
+      parakeetInstalled,
+    )
     if (engine === null) {
       setLiveError(
         `「${languageName(source)}」需要「多語模型 ${whisperSize}」才能即時聽寫，請先在下方下載`,
@@ -934,27 +939,25 @@ function App() {
                   </button>
                 )}
               </div>
-              {!srcIsSvLang && (
-                <p className="asr-model-hint" style={{ marginTop: 8 }}>
-                  🚀 進階：Parakeet 模型（671MB）——25 種歐洲語言（含英文）的辨識比
-                  Whisper 多語模型快 4.5 倍且更準，下載後自動優先使用：
-                  {parakeetInstalled ? '已安裝 ✓' : '未安裝'}
-                  {!parakeetInstalled && (
-                    <>
-                      {' '}
-                      <button
-                        className="asr-model-btn"
-                        onClick={handleDownloadParakeet}
-                        disabled={parakeetBusy || asrBusy || whisperBusy}
-                      >
-                        {parakeetBusy
-                          ? `下載中${parakeetProgress === null ? '…' : ` ${parakeetProgress}%`}`
-                          : '下載 Parakeet（671MB）'}
-                      </button>
-                    </>
-                  )}
-                </p>
-              )}
+              <p className="asr-model-hint" style={{ marginTop: 8 }}>
+                🚀 進階：Parakeet 模型（671MB）——英文等 25 種歐洲語言的辨識比
+                內建引擎更快更準，下載後自動優先使用（中文不受影響）：
+                {parakeetInstalled ? '已安裝 ✓' : '未安裝'}
+                {!parakeetInstalled && (
+                  <>
+                    {' '}
+                    <button
+                      className="asr-model-btn"
+                      onClick={handleDownloadParakeet}
+                      disabled={parakeetBusy || asrBusy || whisperBusy}
+                    >
+                      {parakeetBusy
+                        ? `下載中${parakeetProgress === null ? '…' : ` ${parakeetProgress}%`}`
+                        : '下載 Parakeet（671MB）'}
+                    </button>
+                  </>
+                )}
+              </p>
           </div>
 
           {liveError && <p className="error">{liveError}</p>}
