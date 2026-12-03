@@ -176,7 +176,9 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'American Express', bad: ['美國快遞'], good: '美國運通' }, // 2026-12-04 BBC：品牌名誤譯（信用卡巨頭→快遞）
   { en: 'engage with', bad: ['搞'], good: '接洽' }, // engage with management 誤譯成粗俗語
   { en: 'market share', bad: ['市場份額'], good: '市占率' }, // 台灣用語（中國用語「份額」）
-  { en: 'received a tip', bad: ['小費'], good: '線報' }, // 2026-12-04 BBC：tip=線報非小費（記者線報語境）
+  { en: 'received a tip', bad: ['小費'], good: '線報' }, // 2026-12-04 BBC：tip=線報非小費（記者語境）
+  { en: 'duty of care', bad: ['有理養'], good: '照護責任' }, // 2026-12-04 BBC Newscast：法律詞完全崩壞（有理養不是中文）
+  { en: 'documentary', bad: ['檔案'], good: '紀錄片' }, // documentary 誤譯「檔案」（臺灣說紀錄片）
   { en: 'taking your family', bad: ['服用你的家人'], good: '建立你的家庭' }, // take 誤譯
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
