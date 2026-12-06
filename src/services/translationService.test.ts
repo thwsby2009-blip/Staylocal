@@ -5,6 +5,7 @@ import {
   shouldRelayViaEnglish,
   fixShortInputTranslation,
   fixPhrasesInTranslation,
+  preprocessSourceText,
 } from './translationService'
 
 // Mock Capacitor 插件層（原生橋接在單元測試不存在）
@@ -116,6 +117,32 @@ describe('fixShortInputTranslation（極短輸入詞義修正）', () => {
 
   it('大小寫不限：Extremely → 非常（2026-11-29 電影實測）', () => {
     expect(fixShortInputTranslation('Extremely.', '極。')).toBe('非常')
+  })
+})
+
+describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
+  it('釣魚語境：grass car(f)/cart/grasses → grass carp', () => {
+    expect(preprocessSourceText('I saw a big grass car swimming up')).toBe(
+      'I saw a big grass carp swimming up',
+    )
+    expect(preprocessSourceText('some nice big grasses')).toBe('some nice big grass carp')
+    expect(preprocessSourceText('a big grass cart here')).toBe('a big grass carp here')
+  })
+
+  it('grassy 單獨出現不修（grassy area 草地是真的）', () => {
+    expect(preprocessSourceText('a grassy area next to the river')).toBe(
+      'a grassy area next to the river',
+    )
+  })
+
+  it('釣魚語境：catching a few car → catching a few carp', () => {
+    expect(
+      preprocessSourceText('catching a few car in a couple of different species'),
+    ).toBe('catching a few carp in a couple of different species')
+  })
+
+  it('非釣魚語境的 car 不動手（真的在講汽車）', () => {
+    expect(preprocessSourceText('I drive a nice car to work')).toBe('I drive a nice car to work')
   })
 })
 

@@ -53,10 +53,13 @@ export async function translateText(
 ): Promise<string> {
   if (!text) return ''
 
+  // 來源預處理：修正 ASR 系統性錯聽（依語境），讓 ML Kit 拿到正確英文
+  const processed = preprocessSourceText(text)
+
   let output: string
   if (shouldRelayViaEnglish(sourceLanguage, targetLanguage)) {
     const viaEn = await Translation.translate({
-      text,
+      text: processed,
       sourceLanguage: sourceLanguage as Language,
       targetLanguage: Language.English,
     })
@@ -69,7 +72,7 @@ export async function translateText(
     output = result.text
   } else {
     const result = await Translation.translate({
-      text,
+      text: processed,
       sourceLanguage: sourceLanguage as Language,
       targetLanguage: targetLanguage as Language,
     })
@@ -80,7 +83,7 @@ export async function translateText(
     output = getTwConverter()(output)
   }
   // 極短輸入（單一英文詞）的詞義修正：ML Kit 短輸入會選錯最高頻詞義（Move→搬家）
-  const shortFix = fixShortInputTranslation(text, output)
+  const shortFix = fixShortInputTranslation(processed, output)
   if (shortFix) output = shortFix
   // 片語級修正（慣用語直譯）：來源與譯文都命中才替換
   output = fixPhrasesInTranslation(text, output)
@@ -185,6 +188,48 @@ const PHRASE_FIXES: PhraseFix[] = [
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
+
+/**
+ * 來源預處理（ASR 後、翻譯前）：修正 ASR 的系統性錯聽——依語境把錯詞改回正詞，
+ * 讓 ML Kit 拿到正確的英文（譯文自然就對）。
+ *
+ * 案例（2026-12-05 台北釣魚 vlog）：戶外風聲吞掉 carp 的 /p/ 尾音 → car，
+ * ML Kit 忠實翻成「汽車」——「捕捉幾輛汽車」「在草車裡」。來源修好，
+ * 譯文自動跟著對，比修譯文（要枚舉 car 的所有錯譯）簡單且不誤傷。
+ */
+type SourceFix = {
+  /** 來源含此語境詞才啟用（null = 無需語境，錯聽組合本身夠特殊） */
+  context: RegExp | null
+  /** ASR 錯聽的詞 */
+  wrong: RegExp
+  /** 修正為 */
+  right: string
+}
+
+/** 釣魚語境的訊號詞（出現任一即可視為釣魚話題） */
+const FISHING_CONTEXT = /\b(fishing|fish|carp|caught|catch|catching|river|rod|reel|bait|hook)\b/i
+
+const SOURCE_FIXES: SourceFix[] = [
+  // 「grass car(f)/cart」這個組合在正常英文幾乎不存在（草地上的車？），
+  // ASR 錯聽（carp 的 /p/ 被戶外風聲吞）的特徵夠明顯，無需語境門檻。
+  // grasses（grass carp 的釣魚圈複數簡稱，官方字幕如此）單獨成詞，另列一條。
+  // grassy 單獨出現不修——"grassy area"（草地）是真的，風險大於收益。
+  { context: null, wrong: /\bgrass (car|carf|cart)\b/gi, right: 'grass carp' },
+  { context: null, wrong: /\bgrasses\b/gi, right: 'grass carp' },
+  // 單獨的 car 在釣魚語境（catching a few car...species）→ carp（car 太常見，必須語境門檻）
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) car\b(?=[a-z ]*(species|fishing|catch))/gi, right: '$1 carp' },
+]
+
+/** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
+export function preprocessSourceText(sourceText: string): string {
+  let out = sourceText
+  for (const { context, wrong, right } of SOURCE_FIXES) {
+    if (context === null || context.test(sourceText)) {
+      out = out.replace(wrong, right)
+    }
+  }
+  return out
+}
 
 /** 片語級修正：來源與譯文都命中才替換（見 PHRASE_FIXES 說明）。bad 支援多變體。 */
 export function fixPhrasesInTranslation(sourceText: string, translated: string): string {
