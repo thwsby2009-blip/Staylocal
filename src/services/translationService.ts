@@ -206,6 +206,12 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'taking your family', bad: ['服用你的家人'], good: '建立你的家庭' }, // take 誤譯
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
+  // ── 2026-12-07 釣魚 vlog（b9bQk3Q8eKE）──
+  { en: 'roasting hot', bad: ['烤燙'], good: '熱得嚇人' }, // absolutely roasting hot now＝天氣熱翻了（12-05 roasting 案的 hot 變體）
+  { en: 'going nuts', bad: ['快速的堅果', '堅果'], good: '快瘋了' }, // this fish is going nuts fast
+  { en: 'rod up', bad: ['標籤'], good: '魚竿' }, // set our rod up：rod 被譯「標籤」（rod 是釣魚高頻詞）
+  { en: 'really rocky', bad: ['真正搖滾'], good: '到處是石頭' }, // it's really rocky：河岸亂石
+  { en: 'a few cars', bad: ['幾碳水化合物'], good: '幾條鯉魚' }, // 來源修成 carps 後 ML Kit 仍偶爾當 carbs 翻（12-07 實測）
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
@@ -237,15 +243,29 @@ const SOURCE_FIXES: SourceFix[] = [
   // grassy 單獨出現不修——"grassy area"（草地）是真的，風險大於收益。
   { context: null, wrong: /\bgrass (car|carf|cart)\b/gi, right: 'grass carp' },
   { context: null, wrong: /\bgrasses\b/gi, right: 'grass carp' },
+  // grassy 作句尾名詞（釣魚圈對 grass carp 的暱稱）：2026-12-07「some nice big grassy.」→「大草地」。
+  // 只修句尾（後面是標點或字串結尾）；形容詞用法（grassy area 草地）後面有名詞，不會命中。
+  { context: FISHING_CONTEXT, wrong: /\bbig grassy(?=\s*[.,!?]|\s*$)/gi, right: 'big grass carp' },
   // 單獨的 car/cars 在釣魚語境 → carp(s)（car 太常見，靠 FISHING_CONTEXT 門檻擋誤傷；
   // 前瞻條件拿掉——同句內有 bread 等釣魚訊號詞即足夠，2026-12-05 "find a few cars" 案例）
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) cars\b/gi, right: '$1 carps' },
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) car\b/gi, right: '$1 carp' },
-  // hoovering（吸光/搶食）→ powering：2026-12-06 「powering anything up that enters the water」
-  // 魚把進水的東西吸光；hoovering 對 Parakeet 是生僻詞，譯文整句崩壞（「為了為水提供的東西提供瞭」）
-  { context: FISHING_CONTEXT, wrong: /\bpowering (anything|everything) up\b/gi, right: 'hoovering $1 up' },
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front) cars\b/gi, right: '$1 carps' },
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front) car\b/gi, right: '$1 carp' },
+  // fish for car（2026-12-07：「fish for car for two」→「去了兩輛車」）
+  { context: FISHING_CONTEXT, wrong: /\bfish for cars\b/gi, right: 'fish for carps' },
+  { context: FISHING_CONTEXT, wrong: /\bfish for car\b/gi, right: 'fish for carp' },
+  // hoovering（吸光/搶食）：2026-12-06 曾導向 hoovering，但 2026-12-07 實測發現
+  // ML Kit 根本不認得 hoovering——ASR 即使正確聽出（hoovering bits and bobs），
+  // 譯文仍整句崩壞（「蹄子和蹦蹦跳跳」）。改導向 ML Kit 穩定會譯的 eating。
+  // 錯聽變體：powering（12-06）、poovering（12-07）；powering 單獨出現（引擎）不動。
+  {
+    context: FISHING_CONTEXT,
+    wrong: /\b(hoovering|poovering|powering) (anything|everything|else|bits and bobs)\b/gi,
+    right: 'eating $2',
+  },
+  { context: FISHING_CONTEXT, wrong: /\b(hoovering|poovering)\b/gi, right: 'eating' },
   // 2026-12-05 補：cichlid 的錯聽變體（redhead sicklets→紅髮病假）
-  { context: null, wrong: /\bredhead (sicklets?|sick l[ea]ts?)\b/gi, right: 'redhead cichlid' },
+  // 2026-12-07 補：red head signals（redhead cichlids 的又一錯聽變體，→「紅頭訊號」）
+  { context: null, wrong: /\bred ?head (sicklets?|sick l[ea]ts?|signals?)\b/gi, right: 'redhead cichlid' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */

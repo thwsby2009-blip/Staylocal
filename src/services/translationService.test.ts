@@ -166,18 +166,63 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     )
   })
 
-  it('hoovering 錯聽：powering anything up → hoovering anything up（2026-12-06 截圖句）', () => {
+  it('hoovering 錯聽：powering anything up → eating anything up（2026-12-06 句；12-07 改導向 eating，ML Kit 不認得 hoovering）', () => {
     expect(
       preprocessSourceText(
         "the fish is there and obviously he's just powering anything up that enters the water",
       ),
-    ).toContain('hoovering anything up')
+    ).toContain('eating anything up')
+  })
+
+  it('hoovering 變體 poovering：poovering anything else → eating anything else（2026-12-07 實測句）', () => {
+    expect(
+      preprocessSourceText(
+        'the fish is there and honestly just poovering anything else that enters the water',
+      ),
+    ).toContain('eating anything else')
+  })
+
+  it('ASR 正確聽出 hoovering 也導向 eating（2026-12-07：譯文「蹄子和蹦蹦跳跳」證明 ML Kit 不認得 hoovering）', () => {
+    expect(
+      preprocessSourceText(
+        'while I was fishing I saw it hoovering bits and bobs up off the surface',
+      ),
+    ).toContain('eating bits and bobs')
+  })
+
+  it('非釣魚語境的 hoovering 不動（真的在講吸塵器）', () => {
+    expect(preprocessSourceText('she was hoovering the living room')).toBe(
+      'she was hoovering the living room',
+    )
   })
 
   it('非釣魚語境的 powering up 不動（機器/引擎）', () => {
     expect(preprocessSourceText('the car is powering up right now')).toBe(
       'the car is powering up right now',
     )
+  })
+
+  it('cichlid 錯聽變體：red head signals → redhead cichlid（2026-12-07「紅頭訊號」）', () => {
+    expect(preprocessSourceText("We're just gonna catch a few red head signals")).toBe(
+      "We're just gonna catch a few redhead cichlid",
+    )
+  })
+
+  it('car/carp 前綴擴充：some／this front／fish for（2026-12-07 實測句）', () => {
+    expect(preprocessSourceText('trying to find some car in the river')).toContain('some carp')
+    expect(preprocessSourceText("see if we can catch this front car")).toContain('front carp')
+    expect(preprocessSourceText("today we're going to fish for car for two")).toContain(
+      'fish for carp',
+    )
+  })
+
+  it('grassy 句尾名詞（釣魚圈對 grass carp 的暱稱）→ grass carp；形容詞用法不動', () => {
+    expect(
+      preprocessSourceText(
+        'Great fun catching a few cars in a couple of different species, topping it off with some nice big grassy.',
+      ),
+    ).toContain('big grass carp.')
+    expect(preprocessSourceText('a grassy area next to the river')).toContain('grassy area')
   })
 })
 
