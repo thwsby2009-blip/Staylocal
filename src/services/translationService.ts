@@ -212,6 +212,7 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'rod up', bad: ['標籤'], good: '魚竿' }, // set our rod up：rod 被譯「標籤」（rod 是釣魚高頻詞）
   { en: 'really rocky', bad: ['真正搖滾'], good: '到處是石頭' }, // it's really rocky：河岸亂石
   { en: 'a few cars', bad: ['幾碳水化合物'], good: '幾條鯉魚' }, // 來源修成 carps 後 ML Kit 仍偶爾當 carbs 翻（12-07 實測）
+  { en: 'skate eggs', bad: ['碳水蛋'], good: '魟魚卵' }, // 2026-12-07 Blue Planet III：skate（魟）被 ML Kit 譯成碳水（來源正確、譯文崩）；skate 單字不收（滑冰語境成立）
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
