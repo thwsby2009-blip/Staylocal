@@ -6,6 +6,7 @@ import {
   fixShortInputTranslation,
   fixPhrasesInTranslation,
   preprocessSourceText,
+  fixResidualSimplified,
 } from './translationService'
 
 // Mock Capacitor 插件層（原生橋接在單元測試不存在）
@@ -143,6 +144,52 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
 
   it('非釣魚語境的 car 不動手（真的在講汽車）', () => {
     expect(preprocessSourceText('I drive a nice car to work')).toBe('I drive a nice car to work')
+  })
+
+  it('釣魚語境（bread 訊號詞）：find a few cars → carps（2026-12-05 實測句）', () => {
+    expect(
+      preprocessSourceText(
+        'Get some bread in and see if we can find a few cars. Absolutely roasting now.',
+      ),
+    ).toContain('a few carps')
+  })
+
+  it('誤傷檢查：my car（非 few/the/a 前綴）不動', () => {
+    expect(preprocessSourceText('I caught the bus and took my car to the river')).not.toContain(
+      'carp',
+    )
+  })
+
+  it('cichlid 錯聽變體：redhead sicklets → redhead cichlid', () => {
+    expect(preprocessSourceText('ram full of redhead sicklets')).toBe(
+      'ram full of redhead cichlid',
+    )
+  })
+
+  it('hoovering 錯聽：powering anything up → hoovering anything up（2026-12-06 截圖句）', () => {
+    expect(
+      preprocessSourceText(
+        "the fish is there and obviously he's just powering anything up that enters the water",
+      ),
+    ).toContain('hoovering anything up')
+  })
+
+  it('非釣魚語境的 powering up 不動（機器/引擎）', () => {
+    expect(preprocessSourceText('the car is powering up right now')).toBe(
+      'the car is powering up right now',
+    )
+  })
+})
+
+describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {
+  it('句中「面包」→「麵包」（OpenCC twp 對「太多面包」整段漏轉）', () => {
+    expect(fixResidualSimplified('餵過太多面包，因為你知道魚是在那裡')).toBe(
+      '餵過太多麵包，因為你知道魚是在那裡',
+    )
+  })
+
+  it('已是繁體的譯文不受影響', () => {
+    expect(fixResidualSimplified('軟體資訊麵包機這個東西')).toBe('軟體資訊麵包機這個東西')
   })
 })
 

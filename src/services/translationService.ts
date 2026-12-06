@@ -18,6 +18,27 @@ function getTwConverter(): (text: string) => string {
   return twConverter
 }
 
+/**
+ * OpenCC twp 詞彙轉換的殘餘簡體修正表。
+ *
+ * 背景：OpenCC 採最長匹配，像「太多面包」會把「多面包」當成一個詞條查表，
+ * 查不到就整段原樣輸出——「面包」的字元轉換機會被長詞匹配吃掉。
+ * （單獨「面包」會轉成「麵包」，但句中就不轉——opencc-js 的已知行為。）
+ * 這些是 ML Kit 輸出殘餘簡體的高頻案例，譯文已是繁體時這些替換無副作用。
+ */
+const RESIDUAL_SIMPLIFIED_FIXES: Array<[RegExp, string]> = [
+  [/面包/g, '麵包'], // 2026-12-06 釣魚 vlog：「餵過太多面包」——OpenCC 長詞匹配漏網
+]
+
+/** 譯文繁化後的殘餘簡體兜底（見 RESIDUAL_SIMPLIFIED_FIXES 說明） */
+export function fixResidualSimplified(text: string): string {
+  let out = text
+  for (const [wrong, right] of RESIDUAL_SIMPLIFIED_FIXES) {
+    out = out.replace(wrong, right)
+  }
+  return out
+}
+
 export function isChinese(lang: string): boolean {
   return lang === Language.Chinese || lang.startsWith('zh')
 }
@@ -80,7 +101,7 @@ export async function translateText(
   }
 
   if (isChinese(targetLanguage)) {
-    output = getTwConverter()(output)
+    output = fixResidualSimplified(getTwConverter()(output))
   }
   // 極短輸入（單一英文詞）的詞義修正：ML Kit 短輸入會選錯最高頻詞義（Move→搬家）
   const shortFix = fixShortInputTranslation(processed, output)
@@ -207,7 +228,7 @@ type SourceFix = {
 }
 
 /** 釣魚語境的訊號詞（出現任一即可視為釣魚話題） */
-const FISHING_CONTEXT = /\b(fishing|fish|carp|caught|catch|catching|river|rod|reel|bait|hook)\b/i
+const FISHING_CONTEXT = /\b(fishing|fish|carp|caught|catch|catching|river|rod|reel|bait|hook|bread)\b/i
 
 const SOURCE_FIXES: SourceFix[] = [
   // 「grass car(f)/cart」這個組合在正常英文幾乎不存在（草地上的車？），
@@ -216,8 +237,15 @@ const SOURCE_FIXES: SourceFix[] = [
   // grassy 單獨出現不修——"grassy area"（草地）是真的，風險大於收益。
   { context: null, wrong: /\bgrass (car|carf|cart)\b/gi, right: 'grass carp' },
   { context: null, wrong: /\bgrasses\b/gi, right: 'grass carp' },
-  // 單獨的 car 在釣魚語境（catching a few car...species）→ carp（car 太常見，必須語境門檻）
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) car\b(?=[a-z ]*(species|fishing|catch))/gi, right: '$1 carp' },
+  // 單獨的 car/cars 在釣魚語境 → carp(s)（car 太常見，靠 FISHING_CONTEXT 門檻擋誤傷；
+  // 前瞻條件拿掉——同句內有 bread 等釣魚訊號詞即足夠，2026-12-05 "find a few cars" 案例）
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) cars\b/gi, right: '$1 carps' },
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a) car\b/gi, right: '$1 carp' },
+  // hoovering（吸光/搶食）→ powering：2026-12-06 「powering anything up that enters the water」
+  // 魚把進水的東西吸光；hoovering 對 Parakeet 是生僻詞，譯文整句崩壞（「為了為水提供的東西提供瞭」）
+  { context: FISHING_CONTEXT, wrong: /\bpowering (anything|everything) up\b/gi, right: 'hoovering $1 up' },
+  // 2026-12-05 補：cichlid 的錯聽變體（redhead sicklets→紅髮病假）
+  { context: null, wrong: /\bredhead (sicklets?|sick l[ea]ts?)\b/gi, right: 'redhead cichlid' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
