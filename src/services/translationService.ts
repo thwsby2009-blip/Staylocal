@@ -262,8 +262,9 @@ const SOURCE_FIXES: SourceFix[] = [
   // 單獨的 car/cars 在釣魚語境 → carp(s)（car 太常見，靠 FISHING_CONTEXT 門檻擋誤傷；
   // 前瞻條件拿掉——同句內有 bread 等釣魚訊號詞即足夠，2026-12-05 "find a few cars" 案例）
   // 2026-12-07 晚間輪補 one（「I've seen one car」→「我見過一車」，數詞前綴漏接）
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one) cars\b/gi, right: '$1 carps' },
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one) car\b/gi, right: '$1 carp' },
+  // 17:xx replay 補 nice big（「a nice big car down in the margin」→「很好的大車」，形容詞夾在冠詞與 car 之間）
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one|nice big) cars\b/gi, right: '$1 carps' },
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one|nice big) car\b/gi, right: '$1 carp' },
   // fish for car（2026-12-07：「fish for car for two」→「去了兩輛車」）
   { context: FISHING_CONTEXT, wrong: /\bfish for cars\b/gi, right: 'fish for carps' },
   { context: FISHING_CONTEXT, wrong: /\bfish for car\b/gi, right: 'fish for carp' },
@@ -308,6 +309,11 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: FISHING_CONTEXT, wrong: /\bcool up\b/gi, right: 'pool up' },
   // 2026-12-07：slack pool（緩流水域）錯聽 slack pole——來源修好比修譯文治本
   { context: FISHING_CONTEXT, wrong: /\bslack pole\b/gi, right: 'slack pool' },
+  // 17:xx replay：bread 的錯聽變體 breath（「feeding on the breath I've been putting in」→「餵養了我一直在呼吸」）。
+  // 實測段無釣魚訊號詞；「breath ... been putting in」非自然英文（沒人把呼吸放進去），免語境
+  { context: null, wrong: /\bthe breath I('ve| have)? been putting in\b/gi, right: "the bread I've been putting in" },
+  // 17:xx replay：rolled in 錯聽 bowled in（「Massive storm bowled in」→「巨大的風暴保齡球」）；天氣語境，非釣魚專屬
+  { context: /\bstorm\b/i, wrong: /\bbowled in\b/gi, right: 'rolled in' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */

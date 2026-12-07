@@ -291,6 +291,32 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     expect(preprocessSourceText("That's a warm this time.")).toContain('a whopper this')
     expect(preprocessSourceText('it was warm this morning')).toBe('it was warm this morning')
   })
+
+  it('car 前綴補 nice big（12-07 replay 真實句：靠 river 過門檻）', () => {
+    expect(
+      preprocessSourceText(
+        "It's where a small tide screen joins the main river. And there's a nice big car down in the margin down here, the grass car.",
+      ),
+    ).toContain('a nice big carp down in the margin')
+  })
+
+  it('the breath I have been putting in → the bread（12-07 replay，實測段無釣魚訊號詞＝免語境）；一般 breath 不動', () => {
+    expect(
+      preprocessSourceText('feeding on the breath I have been putting in'),
+    ).toContain("the bread I've been putting in")
+    expect(preprocessSourceText('catching my breath after the walk')).toBe(
+      'catching my breath after the walk',
+    )
+  })
+
+  it('storm bowled in → rolled in（12-07 replay「巨大的風暴保齡球」）；無 storm 語境不動', () => {
+    expect(preprocessSourceText('A massive storm bowled in and I had to seek cover')).toBe(
+      'A massive storm rolled in and I had to seek cover',
+    )
+    expect(preprocessSourceText('he bowled in the cricket match')).toBe(
+      'he bowled in the cricket match',
+    )
+  })
 })
 
 describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {
