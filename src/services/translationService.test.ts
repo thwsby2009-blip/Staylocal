@@ -224,6 +224,73 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     ).toContain('big grass carp.')
     expect(preprocessSourceText('a grassy area next to the river')).toContain('grassy area')
   })
+
+  // ── 2026-12-07 晚間輪（截圖 25 張 OCR）──
+  it('redhead sickly 變體 → redhead cichlid（12-07「targeting redhead sickly」→「瞄紅女郎」）', () => {
+    expect(preprocessSourceText('I was targeting redhead sickly and I could not catch one')).toBe(
+      'I was targeting redhead cichlid and I could not catch one',
+    )
+  })
+
+  it('car 前綴補 one：I have seen one car → one carp（12-07「我見過一車」）', () => {
+    expect(
+      preprocessSourceText('I have seen one car but there is no way I can get a bait to it'),
+    ).toContain('one carp')
+  })
+
+  it('car fish → carp fish（12-07「proper surface car fish」→「地面車魚」）；跨句「car. Fish」不命中', () => {
+    expect(preprocessSourceText("that's proper surface car fish on that")).toContain('carp fish')
+    expect(preprocessSourceText('He drove a car. Fish were everywhere.')).toContain('a carp. Fish')
+    expect(preprocessSourceText('He drove a car to the shop.')).toContain('a car to the shop')
+  })
+
+  it('choking bread → chucking bread（12-07「一直在室息麵包」＝拋麵包打窩）', () => {
+    expect(preprocessSourceText("I've been choking a bit of bread in")).toBe(
+      "I've been chucking a bit of bread in",
+    )
+  })
+
+  it('lurk fishing → lure fishing（12-07 路亞釣法錯聽「伏的魚」）', () => {
+    expect(preprocessSourceText('I came to do some lurk fishing')).toBe(
+      'I came to do some lure fishing',
+    )
+  })
+
+  it('salvage/savage in it → savaging it（12-07 瘋搶語境，piranhas/water 訊號詞）；無訊號詞不動', () => {
+    expect(preprocessSourceText("they're just salvage in it like piranhas")).toContain(
+      'savaging it',
+    )
+    expect(
+      preprocessSourceText("Anything that touches the water, they're just savage in it"),
+    ).toContain('savaging it')
+    expect(preprocessSourceText('the salvage in it was done by pirates')).toBe(
+      'the salvage in it was done by pirates',
+    )
+  })
+
+  it('句尾 big grass → big carp（12-07「漂亮的大草」）；句中 big grass 不動', () => {
+    expect(preprocessSourceText('Nice big grass. We can catch it.')).toContain('big carp.')
+    expect(preprocessSourceText('sitting on the big grass area by the river')).toContain(
+      'big grass area',
+    )
+  })
+
+  it('片語級：nice big grass＋譯文「漂亮的大草。」→ 大鯉魚（12-07 實測段無釣魚訊號詞的救援路徑）；大草坪不誤傷', () => {
+    expect(
+      fixPhrasesInTranslation(
+        'I want. Nice big grass. Do not think it is easy, I think.',
+        '漂亮的大草。我為，不要以為這很容易。',
+      ),
+    ).toContain('大鯉魚')
+    expect(fixPhrasesInTranslation('cutting the nice big grass today', '今天修剪漂亮的大草坪')).toBe(
+      '今天修剪漂亮的大草坪',
+    )
+  })
+
+  it('a warm this → a whopper this（12-07 大傢伙錯聽 warm）；一般 warm 用法不動', () => {
+    expect(preprocessSourceText("That's a warm this time.")).toContain('a whopper this')
+    expect(preprocessSourceText('it was warm this morning')).toBe('it was warm this morning')
+  })
 })
 
 describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {

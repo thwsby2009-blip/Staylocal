@@ -207,7 +207,7 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'so relieved', bad: ['被釋放'], good: '鬆了一口氣' },
   { en: 'walking down the aisle', bad: ['走在走道上'], good: '步上紅毯' },
   // ── 2026-12-07 釣魚 vlog（b9bQk3Q8eKE）──
-  { en: 'roasting hot', bad: ['烤燙'], good: '熱得嚇人' }, // absolutely roasting hot now＝天氣熱翻了（12-05 roasting 案的 hot 變體）
+  { en: 'roasting hot', bad: ['烤燙', '燒烤'], good: '熱得嚇人' }, // absolutely roasting hot now＝天氣熱翻了（12-05 roasting 案的 hot 變體；12-07 晚間輪實測 bad 變體「燒烤」）
   { en: 'going nuts', bad: ['快速的堅果', '堅果'], good: '快瘋了' }, // this fish is going nuts fast
   { en: 'rod up', bad: ['標籤'], good: '魚竿' }, // set our rod up：rod 被譯「標籤」（rod 是釣魚高頻詞）
   { en: 'really rocky', bad: ['真正搖滾'], good: '到處是石頭' }, // it's really rocky：河岸亂石
@@ -215,6 +215,11 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'skate eggs', bad: ['碳水蛋'], good: '魟魚卵' }, // 2026-12-07 Blue Planet III：skate（魟）被 ML Kit 譯成碳水（來源正確、譯文崩）；skate 單字不收（滑冰語境成立）
   // ── 2026-12-07 釣魚 vlog intro 段（安靜旁白，新錯誤型態：ML Kit 對釣魚術語/生活片語的直譯）──
   { en: 'ram full', bad: ['RAM充滿'], good: '擠滿' }, // absolutely ram full＝擠滿（12-05 rammed 掛案，bad 字串今日實測到手）
+  // ── 2026-12-07 晚間輪（截圖 25 張，OCR 抽取）──
+  { en: 'nice big grass', bad: ['漂亮的大草。'], good: '漂亮的大鯉魚。' }, // 句尾 big grass＝grass carp 暱稱；實測段無釣魚訊號詞（來源級規則掛不到），片語級雙門檻救援。en 用小寫（比對在 toLowerCase 後的來源上）；bad 帶句號避免誤傷「大草坪」
+  { en: 'really patient', bad: ['真的很病'], good: '真的很有耐心' }, // I've been really patient：patient 病人義誤譯
+  { en: 'nice and slack', bad: ['良好和弛'], good: '緩流很舒服' }, // water's nice and slack（釣魚術語緩流）
+  { en: 'get this fish back', bad: ['恢復這條魚'], good: '把這條魚放回去' }, // 放流語境；restore 誤譯
   { en: 'bucket list', bad: ['桶名單'], good: '人生清單' }, // 桶名單＝bucket list 直譯
   { en: 'put this one back', bad: ['把這個抱在一起'], good: '把這條放回去' }, // 放流語境；bad 字串夠特殊不誤傷
   { en: 'slack pole', bad: ['鬆弛杆'], good: '緩流區' }, // slack pool（緩流水域）ASR 聽成 pole
@@ -256,8 +261,9 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: FISHING_CONTEXT, wrong: /\bbig grassy(?=\s*[.,!?]|\s*$)/gi, right: 'big grass carp' },
   // 單獨的 car/cars 在釣魚語境 → carp(s)（car 太常見，靠 FISHING_CONTEXT 門檻擋誤傷；
   // 前瞻條件拿掉——同句內有 bread 等釣魚訊號詞即足夠，2026-12-05 "find a few cars" 案例）
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front) cars\b/gi, right: '$1 carps' },
-  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front) car\b/gi, right: '$1 carp' },
+  // 2026-12-07 晚間輪補 one（「I've seen one car」→「我見過一車」，數詞前綴漏接）
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one) cars\b/gi, right: '$1 carps' },
+  { context: FISHING_CONTEXT, wrong: /\b(few|the|a|some|this|that|front|one) car\b/gi, right: '$1 carp' },
   // fish for car（2026-12-07：「fish for car for two」→「去了兩輛車」）
   { context: FISHING_CONTEXT, wrong: /\bfish for cars\b/gi, right: 'fish for carps' },
   { context: FISHING_CONTEXT, wrong: /\bfish for car\b/gi, right: 'fish for carp' },
@@ -273,7 +279,26 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: FISHING_CONTEXT, wrong: /\b(hoovering|poovering)\b/gi, right: 'eating' },
   // 2026-12-05 補：cichlid 的錯聽變體（redhead sicklets→紅髮病假）
   // 2026-12-07 補：red head signals（redhead cichlids 的又一錯聽變體，→「紅頭訊號」）
-  { context: null, wrong: /\bred ?head (sicklets?|sick l[ea]ts?|signals?)\b/gi, right: 'redhead cichlid' },
+  // 2026-12-07 晚間輪補：sickly（targeting redhead sickly→「瞄紅女郎」）
+  { context: null, wrong: /\bred ?head (sicklets?|sick l[ea]ts?|signals?|sickly)\b/gi, right: 'redhead cichlid' },
+  // 2026-12-07 晚間輪：carp 的 /p/ 被吞的另一型態「car fish」（proper surface car fish→「地面車魚」）；
+  // 樣式本身含 fish，context 門檻恆真，直接 context: null（"car. Fish" 跨句有句點不會命中）
+  { context: null, wrong: /\bcar fish\b/gi, right: 'carp fish' },
+  // 2026-12-07 晚間輪：chucking bread（拋麵包打窩）錯聽 choking（一直在「室息」麵包）
+  { context: FISHING_CONTEXT, wrong: /\bchoking (a bit of |some )?bread\b/gi, right: 'chucking $1bread' },
+  // 2026-12-07 晚間輪：lure fishing（路亞）錯聽 lurk fishing（「伏的魚」）
+  { context: null, wrong: /\blurk fishing\b/gi, right: 'lure fishing' },
+  // 2026-12-07 晚間輪：savaging it（瘋搶）被聽成 salvage in it／savage in it（「移動救」「野的」）。
+  // 實測段常無標準釣魚訊號詞（「they're like piranhas」），自訂 context：水族/瘋搶訊號
+  {
+    context: /\b(piranhas?|aquarium|feeding|water)\b/i,
+    wrong: /\b(salvage|savages?|savage) in it\b/gi,
+    right: 'savaging it',
+  },
+  // 2026-12-07 晚間輪：句尾 big grass＝grass carp 暱稱（「漂亮的大草」）；同 grassy 句尾規則，僅釣魚語境
+  { context: FISHING_CONTEXT, wrong: /\bbig grass(?=\s*[.,!?]|\s*$)/gi, right: 'big carp' },
+  // 2026-12-07 晚間輪：whopper（大傢伙）錯聽 warm（「這是一個温暖的這次」）；a warm this 非正常英文
+  { context: null, wrong: /\ba warm this\b/gi, right: 'a whopper this' },
   // 2026-12-07 intro 段（安靜旁白）新變體：cichlid 單獨錯聽 ciclets（無 redhead 前綴）＋連音 carblong（carp along）——皆非英文字，無需語境
   { context: null, wrong: /\bciclets?\b/gi, right: 'cichlids' },
   { context: null, wrong: /\bcarblong\b/gi, right: 'carp along' },
