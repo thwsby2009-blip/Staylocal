@@ -211,8 +211,15 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'going nuts', bad: ['快速的堅果', '堅果'], good: '快瘋了' }, // this fish is going nuts fast
   { en: 'rod up', bad: ['標籤'], good: '魚竿' }, // set our rod up：rod 被譯「標籤」（rod 是釣魚高頻詞）
   { en: 'really rocky', bad: ['真正搖滾'], good: '到處是石頭' }, // it's really rocky：河岸亂石
-  { en: 'a few cars', bad: ['幾碳水化合物'], good: '幾條鯉魚' }, // 來源修成 carps 後 ML Kit 仍偶爾當 carbs 翻（12-07 實測）
+  { en: 'a few car', bad: ['幾碳水化合物'], good: '幾條鯉魚' }, // 來源修成 carps 後 ML Kit 仍偶爾把 carp 當 carbs 翻；en 用子字串同時涵蓋單複數（12-07 intro 段「a few car」單數漏接）
   { en: 'skate eggs', bad: ['碳水蛋'], good: '魟魚卵' }, // 2026-12-07 Blue Planet III：skate（魟）被 ML Kit 譯成碳水（來源正確、譯文崩）；skate 單字不收（滑冰語境成立）
+  // ── 2026-12-07 釣魚 vlog intro 段（安靜旁白，新錯誤型態：ML Kit 對釣魚術語/生活片語的直譯）──
+  { en: 'ram full', bad: ['RAM充滿'], good: '擠滿' }, // absolutely ram full＝擠滿（12-05 rammed 掛案，bad 字串今日實測到手）
+  { en: 'bucket list', bad: ['桶名單'], good: '人生清單' }, // 桶名單＝bucket list 直譯
+  { en: 'put this one back', bad: ['把這個抱在一起'], good: '把這條放回去' }, // 放流語境；bad 字串夠特殊不誤傷
+  { en: 'slack pole', bad: ['鬆弛杆'], good: '緩流區' }, // slack pool（緩流水域）ASR 聽成 pole
+  { en: 'slack areas', bad: ['懈怠的地方'], good: '緩流區' }, // slack areas＝緩流區（釣魚術語）
+  { en: 'absolutely rose', bad: ['完全升起'], good: '熱翻了' }, // roasting 錯聽 rose（12-05 roasting→烤 同族）
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
@@ -267,6 +274,15 @@ const SOURCE_FIXES: SourceFix[] = [
   // 2026-12-05 補：cichlid 的錯聽變體（redhead sicklets→紅髮病假）
   // 2026-12-07 補：red head signals（redhead cichlids 的又一錯聽變體，→「紅頭訊號」）
   { context: null, wrong: /\bred ?head (sicklets?|sick l[ea]ts?|signals?)\b/gi, right: 'redhead cichlid' },
+  // 2026-12-07 intro 段（安靜旁白）新變體：cichlid 單獨錯聽 ciclets（無 redhead 前綴）＋連音 carblong（carp along）——皆非英文字，無需語境
+  { context: null, wrong: /\bciclets?\b/gi, right: 'cichlids' },
+  { context: null, wrong: /\bcarblong\b/gi, right: 'carp along' },
+  // 2026-12-07：「eyeless car」→「眼盲的車」——eyeless+car 非正常英文搭配
+  { context: FISHING_CONTEXT, wrong: /\beyeless car\b/gi, right: 'eyeless carp' },
+  // 2026-12-07：pool up 錯聽 cool up（橋後緩流水域）；cool up 非慣用英文
+  { context: FISHING_CONTEXT, wrong: /\bcool up\b/gi, right: 'pool up' },
+  // 2026-12-07：slack pool（緩流水域）錯聽 slack pole——來源修好比修譯文治本
+  { context: FISHING_CONTEXT, wrong: /\bslack pole\b/gi, right: 'slack pool' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
