@@ -362,4 +362,20 @@ describe('fixPhrasesInTranslation（片語級慣用語修正）', () => {
       '菲利克斯狀態不太對',
     )
   })
+
+  it('backwater 的不穩定譯法 → 回水（12-07 三輪實測「後來的水」「水背」）；正確譯文與非水路語境不動', () => {
+    expect(
+      fixPhrasesInTranslation(
+        "this river's tidal and I'm on a little bit of a backwater here",
+        '這條河的潮汐，我在這裡有一點點後來的水',
+      ),
+    ).toBe('這條河的潮汐，我在這裡有一點點回水')
+    expect(
+      fixPhrasesInTranslation("I'm on a bit of a backwater, found the water's nice and slack", '水背'),
+    ).toBe('回水')
+    expect(fixPhrasesInTranslation('a little backwater behind an island', '島後面的一個回水')).toBe(
+      '島後面的一個回水',
+    )
+    expect(fixPhrasesInTranslation('the backwater regulations', '死水法規')).toBe('死水法規')
+  })
 })

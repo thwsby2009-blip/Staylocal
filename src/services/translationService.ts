@@ -216,6 +216,7 @@ const PHRASE_FIXES: PhraseFix[] = [
   // ── 2026-12-07 釣魚 vlog intro 段（安靜旁白，新錯誤型態：ML Kit 對釣魚術語/生活片語的直譯）──
   { en: 'ram full', bad: ['RAM充滿'], good: '擠滿' }, // absolutely ram full＝擠滿（12-05 rammed 掛案，bad 字串今日實測到手）
   // ── 2026-12-07 晚間輪（截圖 25 張，OCR 抽取）──
+  { en: 'backwater', bad: ['後來的水', '水背'], good: '回水' }, // ML Kit 對 backwater 不穩定：同日三輪分別譯「水背」「後來的水」×2（正確譯「回水」也出現過）；雙門檻擋誤傷
   { en: 'nice big grass', bad: ['漂亮的大草。'], good: '漂亮的大鯉魚。' }, // 句尾 big grass＝grass carp 暱稱；實測段無釣魚訊號詞（來源級規則掛不到），片語級雙門檻救援。en 用小寫（比對在 toLowerCase 後的來源上）；bad 帶句號避免誤傷「大草坪」
   { en: 'really patient', bad: ['真的很病'], good: '真的很有耐心' }, // I've been really patient：patient 病人義誤譯
   { en: 'nice and slack', bad: ['良好和弛'], good: '緩流很舒服' }, // water's nice and slack（釣魚術語緩流）
