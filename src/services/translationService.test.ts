@@ -317,6 +317,27 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
       'he bowled in the cricket match',
     )
   })
+
+  it('滷肉飯錯聽：brain call rice 免語境修正；bread for rice 需 gravy 語境（12-08 高雄 vlog 實測「大腦呼喚米飯」「大米麵包」）', () => {
+    expect(
+      preprocessSourceText('a Michelin star restaurant for the brain call rice'),
+    ).toContain('braised pork rice')
+    expect(
+      preprocessSourceText('the gravy on this bread for rice is so different'),
+    ).toContain('braised pork rice')
+    expect(preprocessSourceText('I traded bread for rice at the market')).toContain(
+      'bread for rice',
+    )
+  })
+
+  it('YouBike 錯聽：台灣交通語境的 u bike → YouBike（12-08「你的腳踏車」）；一般 bike 不動', () => {
+    expect(
+      preprocessSourceText('And the U bike, the orange bikes. The electric one.'),
+    ).toContain('YouBike, the orange')
+    expect(preprocessSourceText('I rode my bike to the station')).toBe(
+      'I rode my bike to the station',
+    )
+  })
 })
 
 describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {

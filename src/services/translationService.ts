@@ -315,6 +315,12 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: null, wrong: /\bthe breath I('ve| have)? been putting in\b/gi, right: "the bread I've been putting in" },
   // 17:xx replay：rolled in 錯聽 bowled in（「Massive storm bowled in」→「巨大的風暴保齡球」）；天氣語境，非釣魚專屬
   { context: /\bstorm\b/i, wrong: /\bbowled in\b/gi, right: 'rolled in' },
+  // 12-08 高雄旅遊 vlog：滷肉飯（braised pork rice）的兩種 ASR 錯聽——brain call rice（→「大腦呼喚米飯」）
+  // 非正常英文組合免語境；bread for rice 可能是交易語（以麵包換米），需 gravy 等餐廳語境才動
+  { context: null, wrong: /\bbrain call rice\b/gi, right: 'braised pork rice' },
+  { context: /\bgravy\b/i, wrong: /\bbread for rice\b/gi, right: 'braised pork rice' },
+  // 12-08：YouBike（微笑單車）聽成 U bike → ML Kit 譯「你的腳踏車」；需台灣交通語境
+  { context: /\b(orange|electric|taiwan|rental)\b/i, wrong: /\bu ?bikes?\b/gi, right: 'YouBike' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
