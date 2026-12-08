@@ -318,22 +318,46 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     )
   })
 
-  it('滷肉飯錯聽：brain call rice 免語境修正；bread for rice 需 gravy 語境（12-08 高雄 vlog 實測「大腦呼喚米飯」「大米麵包」）', () => {
+  it('滷肉飯錯聽四變體（12-08 同段兩輪實測：brain call／grain pork 免語境；bread for／graphics 需 gravy 語境）', () => {
     expect(
       preprocessSourceText('a Michelin star restaurant for the brain call rice'),
     ).toContain('braised pork rice')
     expect(
+      preprocessSourceText('a mission restaurant for the grain pork rice'),
+    ).toContain('braised pork rice')
+    expect(
       preprocessSourceText('the gravy on this bread for rice is so different'),
+    ).toContain('braised pork rice')
+    expect(
+      preprocessSourceText('the flavours of the gravy on this graphics'),
     ).toContain('braised pork rice')
     expect(preprocessSourceText('I traded bread for rice at the market')).toContain(
       'bread for rice',
     )
   })
 
-  it('YouBike 錯聽：台灣交通語境的 u bike → YouBike（12-08「你的腳踏車」）；一般 bike 不動', () => {
+  it('Michelin 錯聽 mission restaurant（12-08「它是任務餐廳」）；一般 mission 不動', () => {
+    expect(preprocessSourceText('We found the mission restaurant downtown')).toContain(
+      'Michelin star restaurant',
+    )
+    expect(preprocessSourceText('the church mission helps people')).toBe(
+      'the church mission helps people',
+    )
+  })
+
+  it('Taiwanese 錯聽 Halloween tea（12-08 兩輪皆現「萬聖節茶」）；無 tea 語境不動', () => {
+    expect(preprocessSourceText("We've got the black tea to try Halloween tea")).toContain(
+      'Taiwanese tea',
+    )
+    expect(preprocessSourceText('the Halloween party last night')).toBe(
+      'the Halloween party last night',
+    )
+  })
+
+  it('YouBike 錯聽：台灣交通語境 u bike → public bike（ML Kit 不認得 YouBike，hoovering 教訓）；一般 bike 不動', () => {
     expect(
       preprocessSourceText('And the U bike, the orange bikes. The electric one.'),
-    ).toContain('YouBike, the orange')
+    ).toContain('public bike, the orange')
     expect(preprocessSourceText('I rode my bike to the station')).toBe(
       'I rode my bike to the station',
     )
