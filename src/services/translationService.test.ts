@@ -338,6 +338,16 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
       'I rode my bike to the station',
     )
   })
+
+  it('台灣地名：Kaohsiung 錯聽變體全修（12-08 全片零次正確——Gaution/Gaoxiang/Giaoxiang）', () => {
+    expect(preprocessSourceText('Sadly we need Gaution tomorrow')).toContain(
+      'we need Kaohsiung tomorrow',
+    )
+    expect(preprocessSourceText('From Giaoxiang. Gaoxiang. Is that right?')).toContain(
+      'From Kaohsiung. Kaohsiung.',
+    )
+    expect(preprocessSourceText('the Gaution harbor night view')).toContain('Kaohsiung')
+  })
 })
 
 describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {

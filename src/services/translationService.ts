@@ -321,6 +321,11 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: /\bgravy\b/i, wrong: /\bbread for rice\b/gi, right: 'braised pork rice' },
   // 12-08：YouBike（微笑單車）聽成 U bike → ML Kit 譯「你的腳踏車」；需台灣交通語境
   { context: /\b(orange|electric|taiwan|rental)\b/i, wrong: /\bu ?bikes?\b/gi, right: 'YouBike' },
+  // ── 台灣地名表（2026-12-08 起）：Parakeet 25 歐語訓練集不含台灣地名，錯聽是系統性缺口。
+  // 收錄紀律照舊：只收實測變體，非英文詞免語境；攒到 10 條再獨立 taiwanPlaces 模組 ──
+  // Kaohsiung（高雄）：全片在高雄拍攝，ASR 零次正確——Gaution（12-08「we leave Kaution tomorrow」
+  // 整句重組成「we need Gaution」→ ML Kit 譯「需要妥協」）、Gaoxiang/Giaoxiang（片尾刻意講中文發音的拼音亂碼）
+  { context: null, wrong: /\b(gaution|gaoxiang|giaoxiang)\b/gi, right: 'Kaohsiung' },
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
