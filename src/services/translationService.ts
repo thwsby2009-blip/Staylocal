@@ -354,9 +354,10 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: null, wrong: /\bpound check\b/gi, right: 'paddy fields' },
   // 鹿野 Luye：「my home in Louis」——Louis 為真名（St. Louis），掛 two-story water bridge（鹿野地標）語境
   { context: /\bwater bridge\b/i, wrong: /\bin louis\b/gi, right: 'in Luye' },
-  // 佛光山 Fo Guang Shan：Fur Guaran Shan；Buddha Museum 錯聽 Food Museum（掛佛光山語境才修）
+  // 佛光山 Fo Guang Shan：Fur Guaran Shan；Buddha Museum 錯聽 Food Museum。
+  // 注意：context 是對「原始來源」測試——真實段還是錯聽的 Fur Guaran Shan，門檻必須含兩種拼法
   { context: null, wrong: /\bfur guaran shan\b/gi, right: 'Fo Guang Shan' },
-  { context: /\bfo guang shan\b/i, wrong: /\bfood museum\b/gi, right: 'Buddha Museum' },
+  { context: /\b(fur guaran|fo guang) shan\b/i, wrong: /\bfood museum\b/gi, right: 'Buddha Museum' },
   // 高雄 Kaohsiung 新變體：Kao Sun／Kalun／Halsio 非英文詞免語境；Gaussian 是真實數學詞，掛 island/taiwan 語境
   { context: null, wrong: /\b(kao sun|kalun|halsio)\b/gi, right: 'Kaohsiung' },
   { context: /\b(island|taiwan)\b/i, wrong: /\bgaussian\b/gi, right: 'Kaohsiung' },
