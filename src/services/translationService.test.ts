@@ -372,6 +372,54 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     )
     expect(preprocessSourceText('the Gaution harbor night view')).toContain('Kaohsiung')
   })
+
+  it('台灣地名：12-10 輪南台灣/東部變體（Sophie Nadeau 環島片，122 段）', () => {
+    // 花蓮 Hualien 四變體（全片零次正確）
+    expect(preprocessSourceText('a beautiful road for Nequalian region')).toContain('Hualien')
+    expect(preprocessSourceText('what we thought yesterday in Falian')).toContain('in Hualien')
+    expect(preprocessSourceText('the earthquake which affected Balian in 2024')).toContain('Hualien')
+    expect(preprocessSourceText('which we from Balia, Dans, and Paito')).toContain('Hualien')
+    // 台東 Taitung：Hunten 需 hotel 語境；Paito 免語境
+    expect(preprocessSourceText('drove to our hotel in Hunten')).toContain('hotel in Taitung')
+    expect(preprocessSourceText('which we from Balia, Dans, and Paito')).toContain('Taitung')
+    // 太魯閣/天祥
+    expect(preprocessSourceText('the city close the Toroper National Park')).toContain('Taroko')
+    expect(preprocessSourceText('open for businesses in the town of Garrington')).toContain('town of Tianxiang')
+    // 三仙台四變體
+    expect(preprocessSourceText('one of the fun things will probably be is a sunshine high bridge')).toContain('Sansiantai Bridge')
+    expect(preprocessSourceText('The A Archite Bridge is over 300 meters long')).toContain('Sansiantai Bridge')
+    expect(preprocessSourceText('Very outfit bridge is quite far from anything else')).toContain('Sansiantai Bridge')
+    expect(preprocessSourceText("Sandai Island doesn't have any attractions")).toContain('Sansiantai Island')
+    // 池上＋paddy fields
+    expect(preprocessSourceText('the gorgeous pound check of Q Shine')).toContain('paddy fields of Chishang')
+    // 鹿野：in Louis 需 water bridge 語境
+    expect(preprocessSourceText('on the way to my home in Louis. This area is well known for its two-story water bridge')).toContain('in Luye')
+    // 佛光山
+    expect(preprocessSourceText('on the way at the Fur Guaran Shan Food Museum')).toContain('Fo Guang Shan')
+    // 高雄新變體
+    expect(preprocessSourceText('from Taichung this morning all the way to Kao Sun')).toContain('Kaohsiung')
+    expect(preprocessSourceText('one of the most spectacular temples in Kalun')).toContain('Kaohsiung')
+    expect(preprocessSourceText('iconic places to visit in all of Halsio')).toContain('Kaohsiung')
+    expect(preprocessSourceText('I traveled around the island and Gaussian just accounts as a place')).toContain('Kaohsiung')
+    // 旗津
+    expect(preprocessSourceText('We are going to head to Season Island. This island is 8.5 kilometers long')).toContain('Cijin Island')
+    expect(preprocessSourceText('You come to Season Oakry, which is where you can rent bikes')).toContain('Cijin Old Street')
+    expect(preprocessSourceText('coming out to our series lighthouse which has incredible views over the port')).toContain('Cihou Lighthouse')
+    expect(preprocessSourceText('I lived in Taiwan for a few years. I now live in Galaxy for two months')).toContain('live in Cijin')
+    // 石門洞/北回歸線
+    expect(preprocessSourceText('the really cool thing about War\u2019s Cape is that the sea carved the rock')).toContain('Shimen Cave')
+    expect(preprocessSourceText('we passed the Chopin Panzer landmark yesterday afternoon')).toContain('Tropic of Cancer')
+    expect(preprocessSourceText('ever since we crossed the Tropical Canaline yesterday')).toContain('Tropic of Cancer line')
+  })
+
+  it('台灣地名負例：真實英文詞不誤傷（Louis/Gaussian/Galaxy/food museum/Hunten）', () => {
+    expect(preprocessSourceText('St. Louis is a city in Missouri')).toBe('St. Louis is a city in Missouri')
+    expect(preprocessSourceText('a Gaussian distribution curve')).toBe('a Gaussian distribution curve')
+    expect(preprocessSourceText('I lived in Galaxy for years')).toBe('I lived in Galaxy for years')
+    expect(preprocessSourceText('the food museum was interesting')).toBe('the food museum was interesting')
+    expect(preprocessSourceText('Hunten is a rare surname')).toBe('Hunten is a rare surname')
+    expect(preprocessSourceText('a war zone is dangerous')).toBe('a war zone is dangerous')
+  })
 })
 
 describe('fixResidualSimplified（OpenCC 長詞匹配漏網兜底）', () => {
