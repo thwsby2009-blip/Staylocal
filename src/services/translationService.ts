@@ -1,5 +1,6 @@
 import { Translation, Language } from '@capacitor-mlkit/translation'
 import * as OpenCC from 'opencc-js'
+import { PLACE_FIXES } from './taiwanPlaces'
 
 /**
  * 翻譯服務：ML Kit 端側翻譯 + OpenCC 繁化。
@@ -328,50 +329,10 @@ const SOURCE_FIXES: SourceFix[] = [
   // 12-08：YouBike（微笑單車）聽成 U bike。第一版導向 YouBike 失敗——ML Kit 不認得這詞，
   // 拆成 you+bike 譯「你是…腳踏車」（hoovering 教訓重演）；改導向 ML Kit 穩定會譯的 public bike
   { context: /\b(orange|electric|taiwan|rental)\b/i, wrong: /\bu ?bikes?\b/gi, right: 'public bike' },
-  // ── 台灣地名表（2026-12-08 起）：Parakeet 25 歐語訓練集不含台灣地名，錯聽是系統性缺口。
-  // 收錄紀律照舊：只收實測變體，非英文詞免語境；攒到 10 條再獨立 taiwanPlaces 模組 ──
-  // Kaohsiung（高雄）：全片在高雄拍攝，ASR 零次正確——Gaution（12-08「we leave Kaution tomorrow」
-  // 整句重組成「we need Gaution」→ ML Kit 譯「需要妥協」）、Gaoxiang/Giaoxiang（片尾刻意講中文發音的拼音亂碼）。
-  // 已知但未收：同輪第二變體「the outside」（we need the outside tomorrow）——the outside 太常見，誤傷風險大
-  { context: null, wrong: /\b(gaution|gaoxiang|giaoxiang)\b/gi, right: 'Kaohsiung' },
-  // ── 2026-12-10 輪：Sophie Nadeau 台灣環島 vlog（bJeZkfJ8qW8，122 段全捕，全片配樂＋海風）──
-  // 地名變體大豐收（用戶目標：南台灣地點修正）；全部從實際 log 抄，非英文詞免語境（照 gaution 前例）
-  // 花蓮 Hualien：全片零次正確——Nequalian/Balian/Falian/Balia 四變體（YT 自家 ASR 也錯成 Halian）
-  { context: null, wrong: /\b(nequalian|balian|falian|balia)\b/gi, right: 'Hualien' },
-  // 台東 Taitung：Hunten（drove to our hotel in Hunten）需 hotel 語境；Paito（from Balia, Dans, and Paito
-  // ← from Hualien down to the south in Taitung 整句重組）
-  { context: /\bhotel\b/i, wrong: /\bhunten\b/gi, right: 'Taitung' },
-  { context: null, wrong: /\bpaito\b/gi, right: 'Taitung' },
-  // 太魯閣 Taroko：Toroper（close the Toroper National Park）
-  { context: null, wrong: /\btoroper\b/gi, right: 'Taroko' },
-  // 天祥 Tianxiang：Garrington（the town of Garrington ← the town of Tiang Xang）
-  { context: null, wrong: /\bgarrington\b/gi, right: 'Tianxiang' },
-  // 三仙台 Sansiantai：四變體——sunshine high bridge／A Archite Bridge／Very outfit bridge／Sandai Island
-  { context: null, wrong: /\b(sunshine high|a archite|very outfit) bridge\b/gi, right: 'Sansiantai Bridge' },
-  { context: null, wrong: /\bsandai island\b/gi, right: 'Sansiantai Island' },
-  // 池上 Chishang：Q Shine（the gorgeous pound check of Q Shine ← paddy fields of Chishang）＋pound check→paddy fields
-  { context: null, wrong: /\bq shine\b/gi, right: 'Chishang' },
-  { context: null, wrong: /\bpound check\b/gi, right: 'paddy fields' },
-  // 鹿野 Luye：「my home in Louis」——Louis 為真名（St. Louis），掛 two-story water bridge（鹿野地標）語境
-  { context: /\bwater bridge\b/i, wrong: /\bin louis\b/gi, right: 'in Luye' },
-  // 佛光山 Fo Guang Shan：Fur Guaran Shan；Buddha Museum 錯聽 Food Museum。
-  // 注意：context 是對「原始來源」測試——真實段還是錯聽的 Fur Guaran Shan，門檻必須含兩種拼法
-  { context: null, wrong: /\bfur guaran shan\b/gi, right: 'Fo Guang Shan' },
-  { context: /\b(fur guaran|fo guang) shan\b/i, wrong: /\bfood museum\b/gi, right: 'Buddha Museum' },
-  // 高雄 Kaohsiung 新變體：Kao Sun／Kalun／Halsio 非英文詞免語境；Gaussian 是真實數學詞，掛 island/taiwan 語境
-  { context: null, wrong: /\b(kao sun|kalun|halsio)\b/gi, right: 'Kaohsiung' },
-  { context: /\b(island|taiwan)\b/i, wrong: /\bgaussian\b/gi, right: 'Kaohsiung' },
-  // 旗津 Cijin：Season Island／Season Oakry（Old Street）／series lighthouse（Cihou Lighthouse）；
-  // Galaxy 為真詞（lived in Galaxy ← lived in Cijin），掛 taiwan 語境
-  { context: null, wrong: /\bseason island\b/gi, right: 'Cijin Island' },
-  { context: null, wrong: /\bseason oakry\b/gi, right: 'Cijin Old Street' },
-  { context: null, wrong: /\bseries lighthouse\b/gi, right: 'Cihou Lighthouse' },
-  { context: /\btaiwan\b/i, wrong: /\bin galaxy\b/gi, right: 'in Cijin' },
-  // 石門洞 Shimen Cave：War's Cape（the really cool thing about War's Cape）
-  { context: null, wrong: /\bwar['\u2019]?s cape\b/gi, right: 'Shimen Cave' },
-  // 北回歸線 Tropic of Cancer：Tropic of Panzer／Chopin Panzer／Tropical Canaline（皆非英文組合）
-  { context: null, wrong: /\b(tropic of panzer|chopin panzer)\b/gi, right: 'Tropic of Cancer' },
-  { context: null, wrong: /\btropical canaline\b/gi, right: 'Tropic of Cancer line' },
+  // ── 台灣地名表：2026-12-10 起獨立模組 taiwanPlaces.ts（條目 18 條達拆分門檻）──
+  // 錯聽變體只收實測、right 導向官方拼法（TAIWAN_COUNTIES 22 縣市在模組內），
+  // 收錄規則與語境陷阱註解全在模組檔頭。新變體加 taiwanPlaces.ts 的 PLACE_FIXES。
+  ...PLACE_FIXES,
 ]
 
 /** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */

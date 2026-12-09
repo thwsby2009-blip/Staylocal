@@ -1,0 +1,112 @@
+/**
+ * 台灣地名表（taiwanPlaces）——2026-12-10 自 translationService.ts 抽離。
+ *
+ * 背景：Parakeet TDT 0.6B v3 的 25 歐語訓練集不含台灣地名，錯聽是系統性缺口
+ * （實測：Kaohsiung/Hualien 全片零次正確，且變體與 YouTube 自家 ASR 完全不同
+ * ——Hualien：YT 聽成 Halian、Parakeet 聽成 Nequalian/Balian/Falian/Balia）。
+ *
+ * 收錄紀律（比 SOURCE_FIXES 更嚴）：
+ * 1. `wrong` 只收實測變體（從 livePair log 抄）——不能參考 YT 逐字稿、不能預造
+ * 2. 非英文詞（Kao Sun/Kalun/Sandai/Toroper）context: null；
+ *    真實英文詞必掛語境（Gaussian、Louis、Galaxy、food museum 都是活詞）
+ * 3. context 是對「原始來源」測試——真實段裡地名還是錯聽拼法，門檻必須含錯聽拼法
+ *    （12-10 踩過：佛光山門檻只寫 fo guang shan，實測段是 Fur Guaran Shan，不發動）
+ * 4. `right` 導向 TAIWAN_COUNTIES 的官方拼法（地標類除外：Sansiantai Bridge、
+ *    Tianxiang、Cijin Old Street、Cihou Lighthouse、Shimen Cave、Tropic of Cancer）
+ *
+ * 尚未編入：368 個鄉鎮市區（第二級行政區）。正確拼音清單待從內政部/官方來源
+ * 抓取後存為參考資料表；**變體仍須逐個實測才能收錄**——預造 wrong 即死碼，
+ * 且小地名 ML Kit 多半不認得（YouBike/hoovering 教訓：修對來源它也譯不出）。
+ */
+
+/** 台灣第一級行政區（22 縣市）官方羅馬拼音（內政部 Tongyong 拼法基準） */
+export const TAIWAN_COUNTIES = [
+  // 6 直轄市
+  'Taipei',
+  'New Taipei',
+  'Taoyuan',
+  'Taichung',
+  'Tainan',
+  'Kaohsiung',
+  // 13 縣
+  'Yilan',
+  'Hsinchu County',
+  'Miaoli',
+  'Changhua',
+  'Nantou',
+  'Yunlin',
+  'Chiayi County',
+  'Pingtung',
+  'Taitung',
+  'Hualien',
+  'Penghu',
+  'Kinmen',
+  'Lienchiang',
+  // 3 市
+  'Keelung',
+  'Hsinchu City',
+  'Chiayi City',
+] as const
+
+/**
+ * 台灣語境偵測：出現任一縣市核心詞或 taiwan/taiwanese 即視為台灣話題。
+ * 供未來 context 門檻使用（如變體撞上常見英文詞時，可改掛此門檻縮小誤傷面）。
+ */
+export const TAIWAN_CONTEXT =
+  /\b(taiwan|taiwanese|taipei|new taipei|taoyuan|taichung|tainan|kaohsiung|yilan|hsinchu|miaoli|changhua|nantou|yunlin|chiayi|pingtung|taitung|hualien|penghu|keelung|kinmen|lienchiang)\b/i
+
+/** 地名修正條目（結構與 translationService 的 SourceFix 相容，直接 spread 進 SOURCE_FIXES） */
+export type PlaceFix = {
+  /** 來源含此語境才啟用（null = 錯聽組合本身夠特殊，無需語境） */
+  context: RegExp | null
+  /** ASR 錯聽變體（只收實測） */
+  wrong: RegExp
+  /** 修正目標（官方拼法或地標名） */
+  right: string
+}
+
+/** 地名錯聽變體 → 修正。全部來自實測 livePair log，按測得順序排列。 */
+export const PLACE_FIXES: PlaceFix[] = [
+  // ── 12-08 高雄旅遊 vlog 輪 ──
+  // Kaohsiung（高雄）：全片在高雄拍攝，ASR 零次正確——Gaution（「we leave Kaution tomorrow」
+  // 整句重組成「we need Gaution」→ ML Kit 譯「需要妥協」）、Gaoxiang/Giaoxiang（片尾刻意講中文發音的拼音亂碼）。
+  // 已知但未收：同輪第二變體「the outside」（we need the outside tomorrow）——the outside 太常見，誤傷風險大
+  { context: null, wrong: /\b(gaution|gaoxiang|giaoxiang)\b/gi, right: 'Kaohsiung' },
+  // ── 12-10 Sophie Nadeau 台灣環島輪（bJeZkfJ8qW8，122 段全捕，全片配樂＋海風）──
+  // 花蓮 Hualien：全片零次正確——Nequalian/Balian/Falian/Balia 四變體（YT 自家 ASR 也錯成 Halian）
+  { context: null, wrong: /\b(nequalian|balian|falian|balia)\b/gi, right: 'Hualien' },
+  // 台東 Taitung：Hunten（drove to our hotel in Hunten）需 hotel 語境；Paito（from Balia, Dans, and Paito
+  // ← from Hualien down to the south in Taitung 整句重組）
+  { context: /\bhotel\b/i, wrong: /\bhunten\b/gi, right: 'Taitung' },
+  { context: null, wrong: /\bpaito\b/gi, right: 'Taitung' },
+  // 太魯閣 Taroko：Toroper（close the Toroper National Park）
+  { context: null, wrong: /\btoroper\b/gi, right: 'Taroko' },
+  // 天祥 Tianxiang：Garrington（the town of Garrington ← the town of Tiang Xang）
+  { context: null, wrong: /\bgarrington\b/gi, right: 'Tianxiang' },
+  // 三仙台 Sansiantai：四變體——sunshine high bridge／A Archite Bridge／Very outfit bridge／Sandai Island
+  { context: null, wrong: /\b(sunshine high|a archite|very outfit) bridge\b/gi, right: 'Sansiantai Bridge' },
+  { context: null, wrong: /\bsandai island\b/gi, right: 'Sansiantai Island' },
+  // 池上 Chishang：Q Shine（the gorgeous pound check of Q Shine ← paddy fields of Chishang）＋pound check→paddy fields
+  { context: null, wrong: /\bq shine\b/gi, right: 'Chishang' },
+  { context: null, wrong: /\bpound check\b/gi, right: 'paddy fields' },
+  // 鹿野 Luye：「my home in Louis」——Louis 為真名（St. Louis），掛 two-story water bridge（鹿野地標）語境
+  { context: /\bwater bridge\b/i, wrong: /\bin louis\b/gi, right: 'in Luye' },
+  // 佛光山 Fo Guang Shan：Fur Guaran Shan；Buddha Museum 錯聽 Food Museum。
+  // 注意：context 是對「原始來源」測試——真實段還是錯聽的 Fur Guaran Shan，門檻必須含兩種拼法
+  { context: null, wrong: /\bfur guaran shan\b/gi, right: 'Fo Guang Shan' },
+  { context: /\b(fur guaran|fo guang) shan\b/i, wrong: /\bfood museum\b/gi, right: 'Buddha Museum' },
+  // 高雄 Kaohsiung 新變體：Kao Sun／Kalun／Halsio 非英文詞免語境；Gaussian 是真實數學詞，掛 island/taiwan 語境
+  { context: null, wrong: /\b(kao sun|kalun|halsio)\b/gi, right: 'Kaohsiung' },
+  { context: /\b(island|taiwan)\b/i, wrong: /\bgaussian\b/gi, right: 'Kaohsiung' },
+  // 旗津 Cijin：Season Island／Season Oakry（Old Street）／series lighthouse（Cihou Lighthouse）；
+  // Galaxy 為真詞（lived in Galaxy ← lived in Cijin），掛 taiwan 語境
+  { context: null, wrong: /\bseason island\b/gi, right: 'Cijin Island' },
+  { context: null, wrong: /\bseason oakry\b/gi, right: 'Cijin Old Street' },
+  { context: null, wrong: /\bseries lighthouse\b/gi, right: 'Cihou Lighthouse' },
+  { context: /\btaiwan\b/i, wrong: /\bin galaxy\b/gi, right: 'in Cijin' },
+  // 石門洞 Shimen Cave：War's Cape（the really cool thing about War's Cape）
+  { context: null, wrong: /\bwar['\u2019]?s cape\b/gi, right: 'Shimen Cave' },
+  // 北回歸線 Tropic of Cancer：Tropic of Panzer／Chopin Panzer／Tropical Canaline（皆非英文組合）
+  { context: null, wrong: /\b(tropic of panzer|chopin panzer)\b/gi, right: 'Tropic of Cancer' },
+  { context: null, wrong: /\btropical canaline\b/gi, right: 'Tropic of Cancer line' },
+]
