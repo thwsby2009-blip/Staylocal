@@ -424,8 +424,19 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     expect(preprocessSourceText('is Tai Chum worth visiting?')).toContain('Taichung')
     // 漫畫博物館：Muse of Comics → Museum of Comics（需 museum of comics 語境）
     expect(preprocessSourceText('the preparatory office of the National Taiwanese Muse of Comics')).toContain('Museum of Comics')
+    // 九份/金瓜石（新北首樣）：Jiufen 拼對不動；Jifen/Jiwashi/Jinghua Shi 修正
+    expect(preprocessSourceText('exploring Jiufen and Jiufen Old Street')).toBe('exploring Jiufen and Jiufen Old Street')
+    expect(preprocessSourceText('exploring Jifen and Jiwashi, which meant')).toContain('Jiufen and Jinguashi')
+    expect(preprocessSourceText('spent longer exploring Jinghua Shi')).toContain('Jinguashi')
     // 負例：muse of 無 museum 語境不動（the muse of poetry）
     expect(preprocessSourceText('the muse of poetry inspired him')).toBe('the muse of poetry inspired him')
+  })
+
+  it('九份：Jiufen/Jifen 兩路來源都命中九芬→九份（fixPhrases 對原始來源比對）', () => {
+    expect(fixPhrasesInTranslation('exploring Jiufen and Jiufen Old Street', '探索九芬和九芬老街')).toBe('探索九份和九芬老街')
+    expect(fixPhrasesInTranslation('exploring Jifen and Jiwashi', '探索九芬和九・什')).toBe('探索九份和九・什')
+    // 來源沒有九份就不動手
+    expect(fixPhrasesInTranslation('we had nine fans', '我們有九個粉絲')).toBe('我們有九個粉絲')
   })
 
   it('台灣地名負例：真實英文詞不誤傷（Louis/Gaussian/Galaxy/food museum/Hunten）', () => {

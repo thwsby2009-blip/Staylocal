@@ -121,4 +121,12 @@ export const PLACE_FIXES: PlaceFix[] = [
   // ⚠️ context 對「原始來源」測試——原始來源是錯聽拼法 Muse of Comics，門檻必須含錯聽拼法
   // （12-10 Food Museum/Fur Guaran Shan 案同型教訓，寫門檻時二踩）
   { context: /\bmuse of comics\b/i, wrong: /\bmuse of\b/gi, right: 'Museum of' },
+  // ── 12-10 新北（九份/金瓜石）首樣：台中片開頭回顧段（用戶錄影重播發現＋同片上午 log）──
+  // 九份 Jiufen：重播輪 ASR 拼對 Jiufen，但 ML Kit 照樣譯「九芬」（片語層修譯文，見 PHRASE_FIXES）；
+  // 上午輪錯聽 Jifen→「吉倫」。Jiufen 本身是正確拼法不修。
+  { context: null, wrong: /\bjifen\b/gi, right: 'Jiufen' },
+  // 金瓜石 Jinguashi：兩輪兩種錯聽——Jiwashi（重播輪→「九・什」）、Jinghua Shi（上午輪→「靖華詩」）。
+  // 皆非英文組合免語境；ML Kit 對正確拼法 Jinguashi 的譯法未實測，下輪看 dst 再決定要不要片語層
+  { context: null, wrong: /\bjiwashi\b/gi, right: 'Jinguashi' },
+  { context: null, wrong: /\bjinghua shi\b/gi, right: 'Jinguashi' },
 ]

@@ -232,6 +232,12 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'star fruit', bad: ['星果汁'], good: '楊桃汁' }, // star fruit juice＝楊桃汁（12-10 實測壞譯「星果汁」；只收實測）
   { en: 'fault line', bad: ['故障線'], good: '斷層線' }, // 地震博物館語境的 fault＝斷層，非故障
   { en: 'easy card', bad: ['易消化的卡片'], good: '悠遊卡' }, // 悠遊卡（EasyCard）官方英文名直譯（12-10 實測）
+  // ── 12-10 九份（新北首樣）：ASR 拼對 Jiufen，ML Kit 照樣譯「九芬」——地名翻譯層錯誤，片語雙門檻救援。
+  // en 要兩條：fixPhrases 對「原始來源」比對（translateText 傳入的是預處理前的 text），
+  // ASR 聽成 Jifen 時原始來源只有 jifen、聽成 Jiufen 時只有 jiufen；兩種拼法預處理後都進 Jiufen，
+  // ML Kit 譯文同為「九芬」，故 bad 相同。金瓜石（Jinguashi）的譯文待實測後再補
+  { en: 'jiufen', bad: ['九芬'], good: '九份' },
+  { en: 'jifen', bad: ['九芬'], good: '九份' },
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
