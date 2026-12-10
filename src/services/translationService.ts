@@ -227,6 +227,11 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'slack pole', bad: ['鬆弛杆'], good: '緩流區' }, // slack pool（緩流水域）ASR 聽成 pole
   { en: 'slack areas', bad: ['懈怠的地方'], good: '緩流區' }, // slack areas＝緩流區（釣魚術語）
   { en: 'absolutely rose', bad: ['完全升起'], good: '熱翻了' }, // roasting 錯聽 rose（12-05 roasting→烤 同族）
+  // ── 2026-12-10 台中旅遊 vlog（Mike and Ashley）──
+  { en: 'food court', bad: ['食品院'], good: '美食街' }, // 美食街直譯成「食品院」（12-10 實測；院≠街）
+  { en: 'star fruit', bad: ['星果汁'], good: '楊桃汁' }, // star fruit juice＝楊桃汁（12-10 實測壞譯「星果汁」；只收實測）
+  { en: 'fault line', bad: ['故障線'], good: '斷層線' }, // 地震博物館語境的 fault＝斷層，非故障
+  { en: 'easy card', bad: ['易消化的卡片'], good: '悠遊卡' }, // 悠遊卡（EasyCard）官方英文名直譯（12-10 實測）
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
 ]
@@ -326,10 +331,20 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: null, wrong: /\bmission restaurant\b/gi, right: 'Michelin star restaurant' },
   // 12-08（兩輪皆現）：Taiwanese 錯聽 Halloween（「Halloween tea」→「萬聖節茶」）；需 tea 語境
   { context: /\btea\b/i, wrong: /\bhalloween tea\b/gi, right: 'Taiwanese tea' },
+  // ── 12-10 台中輪（PbQdKxE3hDI，Mike and Ashley，71 段）──
+  // 榕樹 banyan：錯聽 manion/banion（banyan trees→「道路樹」，拼對時 ML Kit 譯「榕樹」正確——導向成立）。
+  // manion=「豪宅」manor 的生僻拼法風險低；banion 非英文詞
+  { context: null, wrong: /\b(manion|banion) trees?\b/gi, right: 'banyan trees' },
+  // 吳哥窟 Angkor Wat：錯聽 Anchorwan（the temple the Anchorwan ← Tomb Raider temple 語境）；
+  // anchorwan 非英文詞免語境
+  { context: null, wrong: /\banchorwan\b/gi, right: 'Angkor Wat' },
+  // 眼科診所 eye clinic：錯聽 eye clean（naturally an old eye clean ← ice cream 店語境）。
+  // 掛 ice cream 語境避開珠寶業 eye-clean（無瑕）術語；同段 dst「眼睛清潔」實證
+  { context: /\bice cream\b/i, wrong: /\beye clean\b/gi, right: 'eye clinic' },
   // 12-08：YouBike（微笑單車）聽成 U bike。第一版導向 YouBike 失敗——ML Kit 不認得這詞，
   // 拆成 you+bike 譯「你是…腳踏車」（hoovering 教訓重演）；改導向 ML Kit 穩定會譯的 public bike
   { context: /\b(orange|electric|taiwan|rental)\b/i, wrong: /\bu ?bikes?\b/gi, right: 'public bike' },
-  // ── 台灣地名表：2026-12-10 起獨立模組 taiwanPlaces.ts（條目 18 條達拆分門檻）──
+  // ── 台灣地名表：2026-12-10 起獨立模組 taiwanPlaces.ts（條目達拆分門檻後獨立）──
   // 錯聽變體只收實測、right 導向官方拼法（TAIWAN_COUNTIES 22 縣市在模組內），
   // 收錄規則與語境陷阱註解全在模組檔頭。新變體加 taiwanPlaces.ts 的 PLACE_FIXES。
   ...PLACE_FIXES,

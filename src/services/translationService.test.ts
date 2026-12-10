@@ -412,6 +412,22 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     expect(preprocessSourceText('ever since we crossed the Tropical Canaline yesterday')).toContain('Tropic of Cancer line')
   })
 
+  it('台灣地名：12-10 台中輪（Taichung 7 變體＋漫畫博物館，71 段）', () => {
+    // Taichung 7 變體（單片收齊；拼對的 Taichung 譯「臺中」正確，導向成立）
+    expect(preprocessSourceText('Tai Chu, a city where cartoon characters have taken over')).toContain('Taichung')
+    expect(preprocessSourceText('Our journey to Tai Chun began the previous year')).toContain('Taichung began')
+    expect(preprocessSourceText('we rolled into Tai Chun, the only thing')).toBe(preprocessSourceText('we rolled into Taichung, the only thing'))
+    expect(preprocessSourceText('notice that Tai Chun had a bit of a personality')).toContain('Taichung')
+    expect(preprocessSourceText('good itinerary for Taicha. There was an earthquake museum')).toContain('Taichung')
+    expect(preprocessSourceText('Before arriving in Taichun, we asked some of you')).toContain('Taichung')
+    expect(preprocessSourceText('Now let\u2019s get back to Type Chip.')).toContain('Taichung')
+    expect(preprocessSourceText('is Tai Chum worth visiting?')).toContain('Taichung')
+    // 漫畫博物館：Muse of Comics → Museum of Comics（需 museum of comics 語境）
+    expect(preprocessSourceText('the preparatory office of the National Taiwanese Muse of Comics')).toContain('Museum of Comics')
+    // 負例：muse of 無 museum 語境不動（the muse of poetry）
+    expect(preprocessSourceText('the muse of poetry inspired him')).toBe('the muse of poetry inspired him')
+  })
+
   it('台灣地名負例：真實英文詞不誤傷（Louis/Gaussian/Galaxy/food museum/Hunten）', () => {
     expect(preprocessSourceText('St. Louis is a city in Missouri')).toBe('St. Louis is a city in Missouri')
     expect(preprocessSourceText('a Gaussian distribution curve')).toBe('a Gaussian distribution curve')
@@ -419,6 +435,9 @@ describe('preprocessSourceText（來源預處理：ASR 錯聽修正）', () => {
     expect(preprocessSourceText('the food museum was interesting')).toBe('the food museum was interesting')
     expect(preprocessSourceText('Hunten is a rare surname')).toBe('Hunten is a rare surname')
     expect(preprocessSourceText('a war zone is dangerous')).toBe('a war zone is dangerous')
+    // 12-10 台中輪負例：珠寶業 eye-clean（無瑕）無 ice cream 語境不動；manion 單獨出現（無 trees）不動
+    expect(preprocessSourceText('this diamond is eye clean and flawless')).toBe('this diamond is eye clean and flawless')
+    expect(preprocessSourceText('Manion is a rare surname')).toBe('Manion is a rare surname')
   })
 })
 
@@ -464,6 +483,24 @@ describe('fixPhrasesInTranslation（片語級慣用語修正）', () => {
     expect(fixPhrasesInTranslation("Felix isn't himself today", '菲利克斯不是他自己')).toBe(
       '菲利克斯狀態不太對',
     )
+  })
+
+  it('12-10 台中輪四條：food court/star fruit/fault line/easy card（譯對不動手）', () => {
+    expect(
+      fixPhrasesInTranslation('we began our exploration of Taichung at a place famous for its food. It\u2019s like a food court', '這就像食品院'),
+    ).toBe('這就像美食街')
+    expect(
+      fixPhrasesInTranslation('Smoked Rose tea with star fruit juice', '熏製的玫瑰茶與星果汁'),
+    ).toBe('熏製的玫瑰茶與楊桃汁')
+    expect(
+      fixPhrasesInTranslation('You can actually see the fault line there', '你實際上可以看到那裡的故障線'),
+    ).toBe('你實際上可以看到那裡的斷層線')
+    expect(
+      fixPhrasesInTranslation('We also finally picked up some easy cards', '我們終於拿起了一些易消化的卡片'),
+    ).toBe('我們終於拿起了一些悠遊卡')
+    // 譯對了就不動手
+    expect(fixPhrasesInTranslation('the mall has a big food court', '這家商場有美食街')).toBe('這家商場有美食街')
+    expect(fixPhrasesInTranslation('the fault line runs through the valley', '斷層線穿過山谷')).toBe('斷層線穿過山谷')
   })
 
   it('backwater 的不穩定譯法 → 回水（12-07 三輪實測「後來的水」「水背」）；正確譯文與非水路語境不動', () => {

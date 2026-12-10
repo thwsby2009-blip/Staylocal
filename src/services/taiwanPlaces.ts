@@ -109,4 +109,16 @@ export const PLACE_FIXES: PlaceFix[] = [
   // 北回歸線 Tropic of Cancer：Tropic of Panzer／Chopin Panzer／Tropical Canaline（皆非英文組合）
   { context: null, wrong: /\b(tropic of panzer|chopin panzer)\b/gi, right: 'Tropic of Cancer' },
   { context: null, wrong: /\btropical canaline\b/gi, right: 'Tropic of Cancer line' },
+  // ── 12-10 台中輪（PbQdKxE3hDI，Mike and Ashley Taichung Itinerary，71 段全捕）──
+  // Taichung（台中）：全片拼錯 7 變體——Tai Chu/Tai Chun/Tai Chung/Tai Chum/Type Chip/Taicha/Taichun。
+  // ML Kit 行為隨拼法分裂：Tai Chun→泰春/太春/大春/太太、Tai Chung→太極、Tai Chum→太極拳、
+  // Type Chip→型晶片、Taicha/Taichun 原樣保留不譯；拼對的 Taichung 譯「臺中」正確（導向成立）。
+  // 皆非英文詞免語境；「type chip」的型別晶片語感在科技語境理論存在，但三連出現於本片實測段皆為台中，
+  // 先收實測樣式（tai chum/type chip），常見拼法 tai chun/tai chung 保守收 tai chu/tai chun/tai chung。
+  { context: null, wrong: /\b(tai chu|tai chun|tai chung|tai chum|type chip|taicha|taichun)\b/gi, right: 'Taichung' },
+  // 國家漫畫博物館 National Taiwan Museum of Comics：Muse 錯聽（the National Taiwanese Muse of Comics
+  // →「臺灣樂觀漫畫」，muse=謬思被 ML Kit 譯「樂觀」）。
+  // ⚠️ context 對「原始來源」測試——原始來源是錯聽拼法 Muse of Comics，門檻必須含錯聽拼法
+  // （12-10 Food Museum/Fur Guaran Shan 案同型教訓，寫門檻時二踩）
+  { context: /\bmuse of comics\b/i, wrong: /\bmuse of\b/gi, right: 'Museum of' },
 ]
