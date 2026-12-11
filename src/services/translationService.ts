@@ -17,6 +17,7 @@ function getTwConverter(): (text: string) => string {
     twConverter = OpenCC.Converter({ from: 'cn', to: 'twp' })
   }
   return twConverter
+
 }
 
 /**
@@ -143,6 +144,11 @@ const SHORT_INPUT_FIXES: Record<string, string> = {
   wait: '等等',
   extremely: '非常',
   no: '不',
+  // 12-11 台南輪（e_2Q9_3vExA，截圖驗收譯文層錯誤）
+  shallots: '蔥頭', // seg 18 fried shallots→「青蔥」
+  fattiness: '油膩', // seg 18 fattiness→「肥胖」
+  tart: '酸', // seg 31 tart→「酸撻/餡餅」
+  blowtorch: '噴槍', // seg 39 blowtorch→「吹乾」
 }
 
 /**
@@ -240,6 +246,8 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'jifen', bad: ['九芬'], good: '九份' },
   // move up to（語序錯置「向巴貝多搬到」）沒有安全的短 bad 字串——單字「向」會誤傷
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
+  // ── 12-11 台南輪（e_2Q9_3vExA，截圖驗收譯文層錯誤）──
+  { en: 'head on over', bad: ['終止'], good: '前往' }, // seg 8 "we gotta head on over to the next spot"→"終止到下一個地方"
 ]
 
 /**
