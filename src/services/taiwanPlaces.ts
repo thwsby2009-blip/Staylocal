@@ -129,4 +129,36 @@ export const PLACE_FIXES: PlaceFix[] = [
   // 皆非英文組合免語境；ML Kit 對正確拼法 Jinguashi 的譯法未實測，下輪看 dst 再決定要不要片語層
   { context: null, wrong: /\bjiwashi\b/gi, right: 'Jinguashi' },
   { context: null, wrong: /\bjinghua shi\b/gi, right: 'Jinguashi' },
+  // ── 12-11 嘉義/阿里山輪（YMVxgXwmE3M，Xzar Lim 6D5N 行程片，40 段全捕）──
+  // 阿里山 Alishan：三變體——Ali Shen（→「阿里沉」）、Alishine（→「阿利琳尼」）、Alicean（→「Alicean」原樣）。
+  // 正確拼法 Alishan 全片命中「阿里山」（seg 10/15 實證導向成立）。皆非英文詞免語境
+  { context: null, wrong: /\b(ali shen|alishine|alicean)\b/gi, right: 'Alishan' },
+  // 嘉義 Chiayi：chiai（小寫殘留→ML Kit 不譯）、Chi AE CD（Chiayi 錯聽＋HSA 站縮寫亂碼，
+  // 「go straight to Chi AE CD who is my luggage」）——皆非英文詞
+  { context: null, wrong: /\bchi ai\b/gi, right: 'Chiayi' },
+  { context: null, wrong: /\bchi ae cd\b/gi, right: 'Chiayi' },
+  // 嘉義市區 Downtown Chiayi：Downton Chi（Downton Abbey 劇名錯聽＋Chi 截斷）——非英文組合
+  { context: null, wrong: /\bdownton chi\b/gi, right: 'Downtown Chiayi' },
+  // 高雄 Kaohsiung 新變體（第三部片）：Gaussong（→「之前的gaussong」原樣）、Caushu（→「曹山」）、
+  // Gaucho（→「被害羞和Gaucho」，gaucho=南美牧人真實詞，掛 visit 語境）
+  { context: null, wrong: /\b(gaussong|caushu)\b/gi, right: 'Kaohsiung' },
+  { context: /\bvisit\b/i, wrong: /\bgaucho\b/gi, right: 'Kaohsiung' },
+  // 旗津 Cijin：Xi Jin Island（→「西安金島」）、Sichin（→「Sichin」原樣，正確為 Cijin）——皆非英文詞
+  { context: null, wrong: /\bxi jin island\b/gi, right: 'Cijin Island' },
+  { context: null, wrong: /\bsichin\b/gi, right: 'Cijin' },
+  // 西子灣 Sizihwan：Sichuan Fish（sizihwan→「四川魚」！ML Kit 對錯聽拼音強行起義譯成菜名）
+  { context: null, wrong: /\bsichuan fish\b/gi, right: 'Sizihwan' },
+  // 哈瑪星 Hamas：ML Kit 對正確地名直接譯「哈馬斯」（武裝組織），是翻譯層錯誤——
+  // 掛倉庫/畫廊語境擋中東新聞誤傷（real segment: 「all the warehouses galleries and cafes」）
+  { context: /\b(warehouse|galler|cafe|street)\b/i, wrong: /\bhamas\b/gi, right: 'Hamasen' },
+  // 駁二 Pier-2 Art Center：Pierre to Art Center（Pier-2 錯聽成法國人名 Pierre）
+  { context: null, wrong: /\bpierre to art center\b/gi, right: 'Pier-2 Art Center' },
+  // 九份 Jiufen：Juffan（→「臺北湖廢蘭五快」句內）——非英文詞；修成 Jiufen 後由既有 PHRASE_FIXES
+  // （Jiufen→九份）接手譯文層
+  { context: null, wrong: /\bjuffan\b/gi, right: 'Jiufen' },
+  // 檜意森活村 Hinoki Village：Nokan village（→「諾坎村」）。haoke/nookan 皆非英文詞；
+  // 掛 village 語境擋 haoke 誤傷
+  { context: /\b(village|japanese|wooden)\b/i, wrong: /\b(hinoki|nokan|no kan) village\b/gi, right: 'Hinoki Village' },
+  // 台鐵 TRA station：DRE/PRE station（TRA 錯聽）——掛 shuttle/bus/free 語境擋誤傷
+  { context: /\b(bus|shuttle|free)\b/i, wrong: /\b(dre|pre) station\b/gi, right: 'TRA station' },
 ]
