@@ -74,6 +74,9 @@ export const TAIWAN_COUNTIES = [
   { context: null, wrong: /\bshenong street\b/gi, right: 'Shennong Street' },
   // Taijiang Harbor：Tai Jiang harbor（→「太疆港」，seg 9）——非英文組合免語境
   { context: null, wrong: /\btai jiang harbor\b/gi, right: 'Taijiang Harbor' },
+  // 赤嵌樓 Chikan Tower：cork chikan / Chikan（→「木Chikan」「荷蘭軟木塞」，seg 36）——非英文組合免語境
+  { context: null, wrong: /\bcork chikan\b/gi, right: 'Chikan Tower' },
+  { context: null, wrong: /\bchikan\b/gi, right: 'Chikan Tower' },
 
 ] as const
 
