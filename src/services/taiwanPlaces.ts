@@ -60,6 +60,20 @@ export const TAIWAN_COUNTIES = [
   { context: null, wrong: /guanyan raw/gi, right: 'Guanyin Rock' },
   // 古榕樹 Ancient Banyan Tree：ancient volume tree（→「古代卷樹」，seg 83）——非英文組合免語境
   { context: null, wrong: /ancient volume tree/gi, right: 'Ancient Banyan Tree' },
+  // ── 12-11 台南輪（e_2Q9_3vExA，Brandi & Alan Tainan 8 things，44 段全捕）──
+  // 台南 Tainan：Taian（→「泰安」，seg 1/33 "Taianan Grand Mazu Temple"）、Zhao（→「趙」，seg 1 "came from Zhao"）、
+  // Chaosheng（→「山城/潮城」，seg 1 "from Chaosheng"）——皆非英文組合免語境
+  { context: null, wrong: /\b(taian|zhao|chaosheng)\b/gi, right: 'Tainan' },
+  // Anping Tree House：hand being tree house（→「一隻手中」，seg 2）——非英文組合免語境
+  { context: null, wrong: /\bhand being tree house\b/gi, right: 'Anping Tree House' },
+  // Fort Zeelandia：Port Zealandia（→「港口北部」，seg 8）——非英文組合免語境
+  { context: null, wrong: /\bport zealandia\b/gi, right: 'Fort Zeelandia' },
+  // Anping Street：Anting Street（→「安寧街」，seg 12）——非英文組合免語境
+  { context: null, wrong: /\banting street\b/gi, right: 'Anping Street' },
+  // Shennong Street：Shenong Street（→「深街」，seg 20）——非英文組合免語境
+  { context: null, wrong: /\bshenong street\b/gi, right: 'Shennong Street' },
+  // Taijiang Harbor：Tai Jiang harbor（→「太疆港」，seg 9）——非英文組合免語境
+  { context: null, wrong: /\btai jiang harbor\b/gi, right: 'Taijiang Harbor' },
 
 ] as const
 
