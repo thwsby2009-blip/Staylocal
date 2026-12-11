@@ -45,7 +45,22 @@ export const TAIWAN_COUNTIES = [
   // 3 市
   'Keelung',
   'Hsinchu City',
-  'Chiayi City',
+  'Chiayi City',  // ── 12-11 小琉球輪（03HzxRptk5I，Brandi & Alan Xiaoliuqiu 25 things，117 段全捕）──
+  // 島名 Xiaoliuqiu（小琉球）：Yao Yo Cho（姚友町，seg 1）、Jao Yoko（濟洋島，seg 116）——皆非英文組合免語境
+  { context: null, wrong: /(yao yo cho|jao yoko)/gi, right: 'Xiaoliuqiu' },
+  // 高雄 Kaohsiung：Kaohjong（→「高中」，seg 1）——非英文組合免語境
+  { context: null, wrong: /kaohjong/gi, right: 'Kaohsiung' },
+  // 聽聽岩 Vase Rock：Base Rock（→「基石」「基地岩石」，seg 6/12）——非英文組合免語境
+  { context: null, wrong: /base rock/gi, right: 'Vase Rock' },
+  // 山福 Shanfu：Shenfucker（→「神府」，seg 14）——非英文組合免語境
+  { context: null, wrong: /shenfucker/gi, right: 'Shanfu' },
+  // 常路 beaten path：Taurus path（→「金牛座道路」，seg 43）——非英文組合免語境
+  { context: null, wrong: /taurus path/gi, right: 'beaten path' },
+  // 觀音岩 Guanyin Rock：Guanyan Raw（→「觀音原始」，seg 77）——非英文組合免語境
+  { context: null, wrong: /guanyan raw/gi, right: 'Guanyin Rock' },
+  // 古榕樹 Ancient Banyan Tree：ancient volume tree（→「古代卷樹」，seg 83）——非英文組合免語境
+  { context: null, wrong: /ancient volume tree/gi, right: 'Ancient Banyan Tree' },
+
 ] as const
 
 /**
