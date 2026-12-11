@@ -355,14 +355,18 @@ const SOURCE_FIXES: SourceFix[] = [
   // 收錄規則與語境陷阱註解全在模組檔頭。新變體加 taiwanPlaces.ts 的 PLACE_FIXES。
   // ── 12-11 嘉義/阿里山輪（YMVxgXwmE3M，Xzar Lim 6D5N 行程片，40 段全捕）──
   // 「高鐵」系錯聽——high speed real 是最高頻變體（seg 1/5/30 多次），ML Kit 忠實譯成「高速真實」等亂碼；
-  // seg 3「high speed rail」譯文證實「高鐵」正確，修對來源即得正確譯文；掛 taiwan 語境擋誤傷
-  { context: /\btaiwan\b/i, wrong: /\bhigh speed real\b/gi, right: 'high speed rail' },
+  // seg 3「high speed rail」譯文證實「高鐵」正確，修對來源即得正確譯文。high speed real 非正常英文組合，
+  // seg 6 原文不含 taiwan 字眼（"arrive in Gi high speed real station"），故免語境；誤傷風險低
+  { context: null, wrong: /\bhigh speed real\b/gi, right: 'high speed rail' },
   // 「如何讓她上來」how to get her on（介詞＋舶來詞發音錯聽）→ get around（旅行常用詞，seg 1 多次）
   { context: null, wrong: /\bhow to get her on\b/gi, right: 'how to get around' },
   // 「台灣快」Taiwan fast→Taiwan Pass（seg 2/3/29/30 多次）；negative lookahead 擋 fast food 誤傷
   { context: null, wrong: /\btaiwan fast(?! food)\b/gi, right: 'Taiwan Pass' },
   // Daywine Pass→Day Pass（seg 4）；day wine 非英文組合免語境
   { context: null, wrong: /\bdaywine pass\b/gi, right: 'Day Pass' },
+  // 台鐵高鐵站 train 錯聽 tree（seg 30 "boarded the next available tree"→「樹」）。
+  // tree 為常見詞，掛 train station/boarded 語境避開一般英文
+  { context: /\b(train station|boarded)\b/i, wrong: /\bthe next available tree\b/gi, right: 'the next available train' },
   // 自由影子 free shadow→free shuttle（seg 7；seg 7 ASR「free shuttle」的錯聽，ML Kit 譯「自由影子」）
   { context: null, wrong: /\bfree shadow\b/gi, right: 'free shuttle' },
   ...PLACE_FIXES,
