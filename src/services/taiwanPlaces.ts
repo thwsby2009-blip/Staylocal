@@ -77,8 +77,21 @@ export const TAIWAN_COUNTIES = [
   // 赤嵌樓 Chikan Tower：cork chikan / Chikan（→「木Chikan」「荷蘭軟木塞」，seg 36）——非英文組合免語境
   { context: null, wrong: /\bcork chikan\b/gi, right: 'Chikan Tower' },
   { context: null, wrong: /\bchikan\b/gi, right: 'Chikan Tower' },
-
-] as const
+  // ── 12-11 Liam Part 2 小琉球/高雄/佛光山/台中（LBdFGwozxK4，26 分鐘，75 段全捕）──
+  // 墾丁 Kenting：Kanting（seg 3/4「直到Kanting」「離開Kanting」）——非英文組合免語境
+  { context: null, wrong: /kanting/gi, right: 'Kenting' },
+  // 壽山 Shoushan：Susan（seg 3「Susan National Park」）→「蘇珊·國家公園」——非英文組合免語境
+  { context: null, wrong: /susan/gi, right: 'Shoushan' },
+  // 高雄 Kaohsiung：Kachu（seg 3「我們要去kachu」）——非英文組合免語境
+  { context: null, wrong: /kachu/gi, right: 'Kaohsiung' },
+  // 草山 Caoshan：Calcium（seg 17「Calcium. Calcium.」）→「鈣」——非英文詞免語境
+  { context: null, wrong: /calcium/gi, right: 'Caoshan' },
+  // 佛光山 Fo Guang Shan：Fu Sheng Sim Fo（seg 46）、Sun Fong（seg 47）、Sun foam（seg 47）、Fu Gong Shan（seg 53「傅恭山」）、Fog Guang Shang（seg 54「霧中尚寺」）——
+  // 多變體收齊一條，皆非英文組合免語境；ML Kit 對正確拼法 Fo Guang Shan 的譯法未實測，下輪看 dst
+  { context: null, wrong: /(fu sheng sim fo|sun fong|sun foam|fu gong shan|fog guang shang)/gi, right: 'Fo Guang Shan' },
+  // 台中 Taichung：Tai Shun（seg 70「泰順」）——非英文組合免語境
+  { context: null, wrong: /\btai shun\b/gi, right: 'Taichung' },
+] as const;
 
 /**
  * 台灣語境偵測：出現任一縣市核心詞或 taiwan/taiwanese 即視為台灣話題。
