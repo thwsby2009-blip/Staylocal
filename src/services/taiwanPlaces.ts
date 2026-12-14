@@ -90,7 +90,21 @@ export const TAIWAN_COUNTIES = [
   // 多變體收齊一條，皆非英文組合免語境；ML Kit 對正確拼法 Fo Guang Shan 的譯法未實測，下輪看 dst
   { context: null, wrong: /(fu sheng sim fo|sun fong|sun foam|fu gong shan|fog guang shang)/gi, right: 'Fo Guang Shan' },
   // 台中 Taichung：Tai Shun（seg 70「泰順」）——非英文組合免語境
-  { context: null, wrong: /\btai shun\b/gi, right: 'Taichung' },
+  { context: null, wrong: /\btai shun\b/gi, right: 'Taichung' },  // ── 12-11 台南輪 2（Z_IhLFJdBhM，Sweet Ketchup 48 Hours in Tainan，35 段全捕）──
+  // 台南 Tainan：Thailand（→「泰國」，seg 1）、Tyan/Tynan/Thainan（seg 1/35）→「泰國」——
+  // ASR 對 Tainan 極不穩定，多變體收齊一條，非英文組合免語境
+  { context: null, wrong: /(thailand|tyan|tynan|thainan)/gi, right: 'Tainan' },
+  // 赤嵌樓 Chihkan Tower：Shukan Tower（→「舒峰塔」「分享塔」，seg 16/17）——非英文組合免語境
+  { context: null, wrong: /shukan tower/gi, right: 'Chihkan Tower' },
+  // 神農街 Shennong Street：Shongong Street（→「和鏡街」，seg 18）——非英文組合免語境
+  { context: null, wrong: /shongong street/gi, right: 'Shennong Street' },
+  // 十鼓文化村 Ten Drum Cultural Village：Tendron（→「肌腱文化村」，seg 25/29）——非英文組合免語境
+  { context: null, wrong: /tendron/gi, right: 'Ten Drum Cultural Village' },
+  // 大成門 Da Chungman：Dachon（→「大茶島」，seg 6）——非英文組合免語境
+  { context: null, wrong: /dachon/gi, right: 'Da Chungman' },
+  // Holafly eSIM：Olifly（seg 8）——品牌名免語境
+  { context: null, wrong: /olifly/gi, right: 'Holafly' },
+
 ] as const;
 
 /**
