@@ -85,7 +85,7 @@
 3. **切句斷頭**（切句邏輯問題）：VAD 切在字中間（「The.」「It.」），任何翻譯都無法處理。
 4. **內容本身不可翻**：發音示範（la la la、警笛音階）、音樂——非語言內容，ASR/翻譯都無解，屬結構性跳過。
 
-詞庫收錄紀律：只收「錯譯明顯多於正譯」且通過**誤傷驗證**的條目（例：left 是雙向詞——leave a message 的「留下」是對的，只有綁定 job 語境才能收「離開了」）。目前 12 單字＋48 片語＋51 條來源預處理（`SOURCE_FIXES` 29 條＋`taiwanPlaces` 模組 22 條台灣地名變體，見下），測試 112 條守著觸發邏輯。
+詞庫收錄紀律：只收「錯譯明顯多於正譯」且通過**誤傷驗證**的條目（例：left 是雙向詞——leave a message 的「留下」是對的，只有綁定 job 語境才能收「離開了」）。目前 **16 單字＋61 片語＋142 條來源預處理**（`SOURCE_FIXES` 自有 37 條＋`taiwanPlaces` 模組 105 條台灣地名變體，見下），測試 115 條守著觸發邏輯；全量匯出為 repo 根目錄 `fixes.json`（219 條）供 App 遠端更新（見 2026-12-14 節）。
 
 **來源預處理層（2026-12-05 起）與生僻詞導向原則（2026-12-07）**：戶外強風吞掉 carp 的 /p/ 尾音 → car，ML Kit 忠實翻成「汽車」——與其枚舉譯文錯誤，直接在翻譯前把 ASR 錯聽修回正詞（第五層 `SOURCE_FIXES`，語境門檻防誤傷）。但 12-07 釣魚 vlog 發現關鍵限制：ASR 正確聽出 hoovering（吸食）時，ML Kit 照樣整句崩壞——**ML Kit 對生僻詞根本不會譯**。因此來源修正要導向 ML Kit 穩定會譯的簡單詞（eating），不是導向「正確但生僻」的詞。
 
@@ -94,6 +94,17 @@
 **旅遊場景首測與同段兩輪對照（2026-12-08，外國人拍高雄 vlog，31 分）**：補上「純語音 vs 全程配樂」之間的旅遊中間梯度。僅捕到後段 20 段（餐廳/廟會/彩蛋段）：重度碎 50%、全對 25%——重度假碎主因＝廟會音樂＋餐廳環境＋雙人搶話（再次印證配樂＝第一影響因子）。**同段重放兩輪暴露 ASR 變體增生**：`braised pork rice`（滷肉飯）同段音檔錯成 brain call rice／bread for rice／grain pork rice／on this graphics 四種，`Kaohsiung` 全片零次正確（Gaution／Gaoxiang／Giaoxiang，錯聽後 ML Kit 還忠實譯成「需要妥協」——**Parakeet 25 歐語訓練集不含台灣地名，是系統性缺口**，開台灣地名表逐片累積）。YouBike 案重演 hoovering 教訓：來源修成正確品牌名 YouBike，ML Kit 不認得拆成 you+bike 譯「你是…腳踏車」——**品牌名/生僻詞一律導向 ML Kit 會譯的簡單詞（public bike）**。Taiwanese tea→Halloween tea 兩輪皆現＝穩定錯聽，收錄價值最高。本日修正 6 條＋地名表，詞庫至 12 單字＋48 片語＋29 來源修正，測試 110。
 
 **地名表模組化與全片首捕（2026-12-10，Sophie Nadeau 台灣環島片 122 段）**：基礎設施先行——手機預設 logcat main 緩衝僅 256KiB（log 洪流約 24 分鐘滾一圈），先前三次「前段被吃掉」的真根因；`adb logcat -G 16M`（64 倍）後 35 分鐘全片 122 段首次完整捕獲。單人旁白旅遊指南式影片（地名密集、後製配樂少）採樣效率是雙人 vlog 的 3 倍，單輪 +17 條地名變體（花蓮四變體/台東/太魯閣/天祥/三仙台/池上/鹿野/佛光山/石門洞/北回歸線等），地名條目達拆分門檻——台灣地名表獨立為 `taiwanPlaces.ts` 模組（`TAIWAN_COUNTIES` 22 縣市官方拼法＋`TAIWAN_CONTEXT` 語境偵測＋`PLACE_FIXES` 22 條實測變體，`translationService` 以 spread 掛入；新變體一律加模組檔）。**語境門檻教訓**：context 是對「原始來源」測試——真實段裡佛光山仍是錯聽拼法 Fur Guaran Shan，Food Museum 的門檻只寫 fo guang shan 不會發動，必須含錯聽拼法。**城市覆蓋路線圖開張**：同為高雄，兩部片測出 8 個變體零重疊（Gaution/Gaoxiang/Giaoxiang vs Kao Sun/Kalun/Halsio/Gaussian）——變體隨收音條件增生，一城一部只是下限；南台灣（台南/墾丁/屏東）為最大空白。詞庫至 12 單字＋48 片語＋51 來源修正，測試 112。
+
+**城市覆蓋大躍進＋遠端詞庫＋死碼根治（2026-12-14，八支影片一天校準）**：
+
+- **城市覆蓋**：一天補齊嘉義/阿里山（Xzar Lim）、小琉球（Brandi & Alan 117 段）、台南×3（Brandi & Alan、Sweet Ketchup、Meljean Solon 菲式口音）、Liam Brands Part 2（高雄→佛光山→台中）、高雄×2（Sweet Ketchup 48h、WeWanderlustCo 15 Things）——南台灣空白全部補完。**Kaohsiung 累計六部片 30+ 變體**（Gaution/Gaoxiang/Giaoxiang/Kao Sun/Kalun/Halsio/Gaussian/Gaussong/Caushu/Gaucho/Kaohjong/Kachu/Gao Seong/Galsiong/Gaosong/Gaoseong/Gaooseong/Gaussel/Godas/Gaos on/in Gauss/Kaohjiang/Kajiang/Kahjong/Kajon/Kajan/Kau Jan/Kao Zheng/Cao Jung/Coj/Phaiang/Piang）——「一城多部」的變體增生實證徹底確立。
+- **真實詞撞名語境門檻首度成批**：Kaizen（改善）、Cajun（克里奧菜）、Cauchy（數學家）、Cushing、Gaussian（數學家）都是真實英文詞被 ASR 拿去當 Kaohsiung——各掛極窄語境（taiwan/water/felt/music/port/art/metro/station/pagodas/city）。MIT→MRT 同型（→「麻省理工學院」，掛 station/lrt/metro/card/payment）。
+- **譯文層持續累積**：愛河→「愛情河」、龍虎塔→「龍和老虎塔」、Hayashi→「海莎百貨」→林百貨、Holafly→「橄欖」、chicken fan tuan（飯糰）→「雞肉脂肪植物」→雞肉飯糰、easy car→悠遊卡、Gua Bao→「古巴保安」、peanut brittle→「花生謎語」——雙人旁白＋美食主題的譯文錯誤密度遠高於單人旁白。
+- **菲式口音首測（Meljean Solon 63 段）**：重度碎低（Parakeet 魯棒性再次驗證），但暴露 **Taiwan/Tainan→China 系統性混淆**（全片多處「中國」）——ASR 邊界暫不收錄，待下輪驗證穩定性。Tainan 再 +4 變體（Tai Nan→「大楠」/Tinan/Thaine/Haina）。
+- **⭐ 遠端詞庫功能上線**：全量詞庫匯出 repo 根目錄 `fixes.json`（shortInput 16＋phrases 61＋sourceFixes 37＋places 105＝**219 條**），App「語言包」頁新增「📖 校正詞庫 → 從 GitHub 更新」按鈕（手動、無提示）。新模組 `fixesStore.ts`：fetch raw.githubusercontent.com → localStorage 快取 → 記憶體註冊；本地 .ts 陣列為基底、遠端為附加層（既有 115 測試不動）；遠端 regex 編譯失敗跳過該條不炸整庫；啟動時自動套用上次快取（離線可用）。**加詞條從此不必重裝 APK**——改 .ts → 重生成 fixes.json → push → 用戶按一下即生效。
+- **⭐ 死碼 bug 根治**：12-14 前段三輪用「找第一個 `]` 插入」的自動化操作把 27 條新詞誤插進 `TAIWAN_COUNTIES` 字串陣列——TypeScript 不報錯（字串陣列無型別約束）但永不生效，當天 log 裡 Kanting/kachu/Thainan 原樣輸出的根因。修復時一併搬回 `PLACE_FIXES`。**教訓：對 taiwanPlaces.ts 的自動化插入必須錨定實際尾條內容（如 `right: 'TRA station' },`），絕不能錨定 `]`。**
+- 選片補充準則：旁白短＋配樂長的片子（Nourish & Roam 型）說話量太少採樣效率低，不測。
+
 
 ## 3. 其他來源
 
