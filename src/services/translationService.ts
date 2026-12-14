@@ -1,6 +1,11 @@
 import { Translation, Language } from '@capacitor-mlkit/translation'
 import * as OpenCC from 'opencc-js'
 import { PLACE_FIXES } from './taiwanPlaces'
+import {
+  getExtraShortInput,
+  getExtraPhrases,
+  getExtraSourceFixes,
+} from './fixesStore'
 
 /**
  * 翻譯服務：ML Kit 端側翻譯 + OpenCC 繁化。
@@ -382,10 +387,11 @@ const SOURCE_FIXES: SourceFix[] = [
   ...PLACE_FIXES,
 ]
 
-/** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明） */
+/** 來源預處理：語境命中才替換（見 SOURCE_FIXES 說明）＋遠端附加條目 */
 export function preprocessSourceText(sourceText: string): string {
   let out = sourceText
-  for (const { context, wrong, right } of SOURCE_FIXES) {
+  const allFixes = [...SOURCE_FIXES, ...getExtraSourceFixes()]
+  for (const { context, wrong, right } of allFixes) {
     if (context === null || context.test(sourceText)) {
       out = out.replace(wrong, right)
     }
@@ -393,11 +399,12 @@ export function preprocessSourceText(sourceText: string): string {
   return out
 }
 
-/** 片語級修正：來源與譯文都命中才替換（見 PHRASE_FIXES 說明）。bad 支援多變體。 */
+/** 片語級修正：來源與譯文都命中才替換（見 PHRASE_FIXES 說明）。bad 支援多變體。＋遠端附加條目 */
 export function fixPhrasesInTranslation(sourceText: string, translated: string): string {
   let out = translated
   const src = sourceText.toLowerCase()
-  for (const { en, bad, good } of PHRASE_FIXES) {
+  const allPhrases = [...PHRASE_FIXES, ...getExtraPhrases()]
+  for (const { en, bad, good } of allPhrases) {
     if (!src.includes(en)) continue
     for (const b of bad) {
       if (out.includes(b)) {
@@ -416,7 +423,8 @@ export function fixPhrasesInTranslation(sourceText: string, translated: string):
 export function fixShortInputTranslation(sourceText: string, _translated: string): string | null {
   const m = sourceText.trim().match(/^[a-zA-Z]+[!.?]?$/)
   if (!m) return null
-  const fix = SHORT_INPUT_FIXES[sourceText.trim().toLowerCase().replace(/[!.?]$/, '')]
+  const key = sourceText.trim().toLowerCase().replace(/[!.?]$/, '')
+  const fix = SHORT_INPUT_FIXES[key] ?? getExtraShortInput()[key]
   return fix ? fix : null
 }
 

@@ -124,7 +124,18 @@ export type PlaceFix = {
   right: string
 }
 
-/** 地名錯聽變體 → 修正。全部來自實測 livePair log，按測得順序排列。 */
+/** 來自遠端 JSON 的原始地名條目（未轉 RegExp） */
+export type RawPlaceFix = {
+  context: string | null        // null 或 RegExp 來源字串，如 "\\b(warehouse|galler|cafe|street)\\b/i"
+  wrong_pattern: string         // RegExp 來源字串，如 "\\b(gaution|gaoxiang|giaoxiang)\\b"
+  wrong_flags: string           // 'gi' 或 'i' 等
+  right: string
+}
+
+/**
+ * 本地預設地名條目（編譯進 APK，無法隨時更新）。
+ * 遠端條目會合併進來，見 loadRemotePlaceFixes / mergeRemotePlaceFixes。
+ */
 export const PLACE_FIXES: PlaceFix[] = [
   // ── 12-08 高雄旅遊 vlog 輪 ──
   // Kaohsiung（高雄）：全片在高雄拍攝，ASR 零次正確——Gaution（「we leave Kaution tomorrow」
@@ -221,3 +232,27 @@ export const PLACE_FIXES: PlaceFix[] = [
   // 台鐵 TRA station：DRE/PRE station（TRA 錯聽）——掛 shuttle/bus/free 語境擋誤傷
   { context: /\b(bus|shuttle|free)\b/i, wrong: /\b(dre|pre) station\b/gi, right: 'TRA station' },
 ]
+
+/**
+ * 將遠端 JSON 中的 RawPlaceFix[] 轉為 PlaceFix[]（字串還原為 RegExp）。
+ * context 欄位若是 'null' 字串 → null；若是 RegExp 來源（如 "\\b(warehouse|galler|cafe|street)\\b/i"）→ new RegExp(...)
+ */
+export function parseRemotePlaceFixes(raw: RawPlaceFix[]): PlaceFix[] {
+  return raw.map((r) => {
+    let context: RegExp | null = null
+    if (r.context !== null && r.context !== 'null') {
+      // 去掉頭尾的斜線與 flags："/pattern/flags" → pattern, flags
+      const m = r.context.match(/^\/(.+)\/([gi]*)$/)
+      context = m ? new RegExp(m[1], m[2]) : new RegExp(r.context)
+    }
+    const m = r.wrong_pattern.match(/^\/(.+)\/([gi]*)$/)
+    const wrong = m ? new RegExp(m[1], m[2]) : new RegExp(r.wrong_pattern, r.wrong_flags || undefined)
+    return { context, wrong, right: r.right }
+  })
+}
+
+/** 把遠端條目合併進 PLACE_FIXES（遠端補充，本地條目不覆蓋） */
+export function mergeRemotePlaceFixes(raw: RawPlaceFix[]): PlaceFix[] {
+  const remote = parseRemotePlaceFixes(raw)
+  return [...PLACE_FIXES, ...remote]
+}

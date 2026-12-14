@@ -18,6 +18,11 @@ import { captureAndTranslate, type CaptureResult } from './services/photoFlow'
 import { listCards, deleteCard, type TravelCard } from './services/cardStore'
 import { LANGUAGES, languageName } from './languages'
 import {
+  applyCachedRemoteFixes,
+  fetchAndApplyRemoteFixes,
+  getAppliedRemoteVersion,
+} from './services/fixesStore'
+import {
   startRecording as startSpeechRecording,
   stopRecordingAndTranscribe,
   isSpeechSupported,
@@ -132,7 +137,28 @@ function App() {
     getAsrModelStatus().then(setAsrStatus)
     getLiveModelStatus().then(setLiveModel)
     getParakeetModelStatus().then((s) => setParakeetInstalled(!!s?.installed))
+    // 上次從 GitHub 抓過的校正詞庫直接套用（離線可用；最新版要按「語言包」頁的更新鈕）
+    if (applyCachedRemoteFixes()) {
+      setFixesVersion(getAppliedRemoteVersion())
+    }
   }, [])
+
+  // 遠端校正詞庫（GitHub fixes.json，手動更新）
+  const [fixesBusy, setFixesBusy] = useState(false)
+  const [fixesVersion, setFixesVersion] = useState<number | null>(null)
+
+  async function handleUpdateFixes() {
+    setFixesBusy(true)
+    try {
+      const r = await fetchAndApplyRemoteFixes()
+      setFixesVersion(r.version)
+      setNotice(`校正詞庫已更新（v${r.version}，共 ${r.total} 條）✓`)
+    } catch (e) {
+      setNotice(`詞庫更新失敗：${e instanceof Error ? e.message : '請確認網路連線'}`)
+    } finally {
+      setFixesBusy(false)
+    }
+  }
 
   // 語言對隨時同步到 ref（事件回呼要用最新的）
   useEffect(() => {
@@ -1005,6 +1031,25 @@ function App() {
       )}
       {tab === 'packs' && (
         <main className="packs-tab">
+          <div className="asr-model-card">
+            <div className="asr-model-row">
+              <span className="asr-model-title">
+                📖 校正詞庫
+                {fixesVersion !== null && `（v${fixesVersion} 已套用）`}
+              </span>
+              <button
+                className="asr-model-btn primary"
+                onClick={handleUpdateFixes}
+                disabled={fixesBusy}
+              >
+                {fixesBusy ? '更新中…' : '從 GitHub 更新'}
+              </button>
+            </div>
+            <p className="asr-model-hint">
+              地名與慣用語的即時校正表，由 GitHub 更新，不需要重新安裝 App。
+              {fixesVersion === null && '（尚未下載過——裝置上目前用出廠內建版）'}
+            </p>
+          </div>
           <p className="packs-hint">
             每個語言包約 50MB，下載後該語言即可離線翻譯。建議出國前在 WiFi 環境預先下載。
             <br />
