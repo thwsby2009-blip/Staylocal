@@ -1,0 +1,891 @@
+{
+  "version": 1,
+  "shortInput": {
+    "move": "移動",
+    "run": "跑",
+    "drive": "開車",
+    "play": "播放",
+    "watch": "看",
+    "mean": "意思是",
+    "right": "對",
+    "left": "左邊",
+    "stop": "停",
+    "wait": "等等",
+    "extremely": "非常",
+    "no": "不",
+    "shallots": "蔥頭",
+    "fattiness": "油膩",
+    "tart": "酸",
+    "blowtorch": "噴槍"
+  },
+  "phrases": [
+    {
+      "en": "put your life on the line",
+      "bad": [
+        "把你的生命放在那裡"
+      ],
+      "good": "冒生命危險"
+    },
+    {
+      "en": "this kind of money",
+      "bad": [
+        "這種金錢"
+      ],
+      "good": "這筆錢"
+    },
+    {
+      "en": "for a reason",
+      "bad": [
+        "有理由"
+      ],
+      "good": "是有原因的"
+    },
+    {
+      "en": "go there and die",
+      "bad": [
+        "去那裡死亡"
+      ],
+      "good": "去那裡送死"
+    },
+    {
+      "en": "good faith gesture",
+      "bad": [
+        "善良的姿態"
+      ],
+      "good": "善意的表示"
+    },
+    {
+      "en": "20 somethings",
+      "bad": [
+        "20個人",
+        "20個小",
+        "20個東西",
+        "20件事",
+        "20個的東西",
+        "20 歲的一些事情"
+      ],
+      "good": "二十多歲的人"
+    },
+    {
+      "en": "weak ties",
+      "bad": [
+        "弱領帶"
+      ],
+      "good": "弱連結"
+    },
+    {
+      "en": "lean",
+      "bad": [
+        "傾向於上班",
+        "傾向於關係",
+        "傾向於與家人"
+      ],
+      "good": "投入"
+    },
+    {
+      "en": "quick fix",
+      "bad": [
+        "快速修復"
+      ],
+      "good": "速效解方"
+    },
+    {
+      "en": "quote",
+      "bad": [
+        "報價"
+      ],
+      "good": "名言"
+    },
+    {
+      "en": "toll",
+      "bad": [
+        "可怕收費"
+      ],
+      "good": "代價沉重"
+    },
+    {
+      "en": "day in and day out",
+      "bad": [
+        "在當天和一天中"
+      ],
+      "good": "日復一日"
+    },
+    {
+      "en": "speak ill of",
+      "bad": [
+        "生病"
+      ],
+      "good": "說壞話"
+    },
+    {
+      "en": "perfectly well",
+      "bad": [
+        "完美地知道"
+      ],
+      "good": "心知肚明"
+    },
+    {
+      "en": "sleep our way to the top",
+      "bad": [
+        "為了睡個好覺"
+      ],
+      "good": "一路睡上頂層"
+    },
+    {
+      "en": "getting enough sleep",
+      "bad": [
+        "睡得很快"
+      ],
+      "good": "睡足覺"
+    },
+    {
+      "en": "deaf and dumb",
+      "bad": [
+        "聾人和愚蠢"
+      ],
+      "good": "聾啞人士"
+    },
+    {
+      "en": "half the battle",
+      "bad": [
+        "只有一半更好"
+      ],
+      "good": "成功的一半"
+    },
+    {
+      "en": "step back",
+      "bad": [
+        "踩回來"
+      ],
+      "good": "退一步看"
+    },
+    {
+      "en": "round and round",
+      "bad": [
+        "圓滿"
+      ],
+      "good": "轉個不停"
+    },
+    {
+      "en": "left a very demanding job",
+      "bad": [
+        "留下了"
+      ],
+      "good": "離開了"
+    },
+    {
+      "en": "out of the air",
+      "bad": [
+        "從空氣中拉出來"
+      ],
+      "good": "憑空捏造"
+    },
+    {
+      "en": "American Express",
+      "bad": [
+        "美國快遞"
+      ],
+      "good": "美國運通"
+    },
+    {
+      "en": "engage with",
+      "bad": [
+        "搞"
+      ],
+      "good": "接洽"
+    },
+    {
+      "en": "market share",
+      "bad": [
+        "市場份額"
+      ],
+      "good": "市占率"
+    },
+    {
+      "en": "received a tip",
+      "bad": [
+        "小費"
+      ],
+      "good": "線報"
+    },
+    {
+      "en": "duty of care",
+      "bad": [
+        "有理養"
+      ],
+      "good": "照護責任"
+    },
+    {
+      "en": "documentary",
+      "bad": [
+        "檔案"
+      ],
+      "good": "紀錄片"
+    },
+    {
+      "en": "taking your family",
+      "bad": [
+        "服用你的家人"
+      ],
+      "good": "建立你的家庭"
+    },
+    {
+      "en": "so relieved",
+      "bad": [
+        "被釋放"
+      ],
+      "good": "鬆了一口氣"
+    },
+    {
+      "en": "walking down the aisle",
+      "bad": [
+        "走在走道上"
+      ],
+      "good": "步上紅毯"
+    },
+    {
+      "en": "roasting hot",
+      "bad": [
+        "烤燙",
+        "燒烤"
+      ],
+      "good": "熱得嚇人"
+    },
+    {
+      "en": "going nuts",
+      "bad": [
+        "快速的堅果",
+        "堅果"
+      ],
+      "good": "快瘋了"
+    },
+    {
+      "en": "rod up",
+      "bad": [
+        "標籤"
+      ],
+      "good": "魚竿"
+    },
+    {
+      "en": "really rocky",
+      "bad": [
+        "真正搖滾"
+      ],
+      "good": "到處是石頭"
+    },
+    {
+      "en": "a few car",
+      "bad": [
+        "幾碳水化合物"
+      ],
+      "good": "幾條鯉魚"
+    },
+    {
+      "en": "skate eggs",
+      "bad": [
+        "碳水蛋"
+      ],
+      "good": "魟魚卵"
+    },
+    {
+      "en": "ram full",
+      "bad": [
+        "RAM充滿"
+      ],
+      "good": "擠滿"
+    },
+    {
+      "en": "backwater",
+      "bad": [
+        "後來的水",
+        "水背"
+      ],
+      "good": "回水"
+    },
+    {
+      "en": "nice big grass",
+      "bad": [
+        "漂亮的大草。"
+      ],
+      "good": "漂亮的大鯉魚。"
+    },
+    {
+      "en": "really patient",
+      "bad": [
+        "真的很病"
+      ],
+      "good": "真的很有耐心"
+    },
+    {
+      "en": "nice and slack",
+      "bad": [
+        "良好和弛"
+      ],
+      "good": "緩流很舒服"
+    },
+    {
+      "en": "get this fish back",
+      "bad": [
+        "恢復這條魚"
+      ],
+      "good": "把這條魚放回去"
+    },
+    {
+      "en": "bucket list",
+      "bad": [
+        "桶名單"
+      ],
+      "good": "人生清單"
+    },
+    {
+      "en": "put this one back",
+      "bad": [
+        "把這個抱在一起"
+      ],
+      "good": "把這條放回去"
+    },
+    {
+      "en": "slack pole",
+      "bad": [
+        "鬆弛杆"
+      ],
+      "good": "緩流區"
+    },
+    {
+      "en": "slack areas",
+      "bad": [
+        "懈怠的地方"
+      ],
+      "good": "緩流區"
+    },
+    {
+      "en": "absolutely rose",
+      "bad": [
+        "完全升起"
+      ],
+      "good": "熱翻了"
+    },
+    {
+      "en": "food court",
+      "bad": [
+        "食品院"
+      ],
+      "good": "美食街"
+    },
+    {
+      "en": "star fruit",
+      "bad": [
+        "星果汁"
+      ],
+      "good": "楊桃汁"
+    },
+    {
+      "en": "fault line",
+      "bad": [
+        "故障線"
+      ],
+      "good": "斷層線"
+    },
+    {
+      "en": "easy card",
+      "bad": [
+        "易消化的卡片"
+      ],
+      "good": "悠遊卡"
+    },
+    {
+      "en": "jiufen",
+      "bad": [
+        "九芬"
+      ],
+      "good": "九份"
+    },
+    {
+      "en": "jifen",
+      "bad": [
+        "九芬"
+      ],
+      "good": "九份"
+    },
+    {
+      "en": "head on over",
+      "bad": [
+        "終止"
+      ],
+      "good": "前往"
+    },
+    {
+      "en": "hayashi department store",
+      "bad": [
+        "海莎百貨商店"
+      ],
+      "good": "林百貨"
+    }
+  ],
+  "sourceFixes": [
+    {
+      "context": null,
+      "wrong_pattern": "\\bgrass (car|carf|cart)\\b",
+      "wrong_flags": "gi",
+      "right": "grass carp"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bgrasses\\b",
+      "wrong_flags": "gi",
+      "right": "grass carp"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bbig grassy(?=\\s*[.,!?]|\\s*$)",
+      "wrong_flags": "gi",
+      "right": "big grass carp"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\b(few|the|a|some|this|that|front|one|nice big) cars\\b",
+      "wrong_flags": "gi",
+      "right": "$1 carps"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\b(few|the|a|some|this|that|front|one|nice big) car\\b",
+      "wrong_flags": "gi",
+      "right": "$1 carp"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bfish for cars\\b",
+      "wrong_flags": "gi",
+      "right": "fish for carps"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bfish for car\\b",
+      "wrong_flags": "gi",
+      "right": "fish for carp"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\b(hoovering|poovering|powering) (anything|everything|else|bits and bobs)\\b",
+      "wrong_flags": "gi",
+      "right": "eating $2"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\b(hoovering|poovering)\\b",
+      "wrong_flags": "gi",
+      "right": "eating"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bred ?head (sicklets?|sick l[ea]ts?|signals?|sickly)\\b",
+      "wrong_flags": "gi",
+      "right": "redhead cichlid"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bcar fish\\b",
+      "wrong_flags": "gi",
+      "right": "carp fish"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bchoking (a bit of |some )?bread\\b",
+      "wrong_flags": "gi",
+      "right": "chucking $1bread"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\blurk fishing\\b",
+      "wrong_flags": "gi",
+      "right": "lure fishing"
+    },
+    {
+      "context": "/\\b(piranhas?|aquarium|feeding|water)\\b/i",
+      "wrong_pattern": "\\b(salvage|savages?|savage) in it\\b",
+      "wrong_flags": "gi",
+      "right": "savaging it"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bbig grass(?=\\s*[.,!?]|\\s*$)",
+      "wrong_flags": "gi",
+      "right": "big carp"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\ba warm this\\b",
+      "wrong_flags": "gi",
+      "right": "a whopper this"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bciclets?\\b",
+      "wrong_flags": "gi",
+      "right": "cichlids"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bcarblong\\b",
+      "wrong_flags": "gi",
+      "right": "carp along"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\beyeless car\\b",
+      "wrong_flags": "gi",
+      "right": "eyeless carp"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bcool up\\b",
+      "wrong_flags": "gi",
+      "right": "pool up"
+    },
+    {
+      "context": "__VAR__FISHING_CONTEXT",
+      "wrong_pattern": "\\bslack pole\\b",
+      "wrong_flags": "gi",
+      "right": "slack pool"
+    },
+    {
+      "context": "/\\bstorm\\b/i",
+      "wrong_pattern": "\\bbowled in\\b",
+      "wrong_flags": "gi",
+      "right": "rolled in"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(brain call|grain pork) rice\\b",
+      "wrong_flags": "gi",
+      "right": "braised pork rice"
+    },
+    {
+      "context": "/\\bgravy\\b/i",
+      "wrong_pattern": "\\bbread for rice\\b",
+      "wrong_flags": "gi",
+      "right": "braised pork rice"
+    },
+    {
+      "context": "/\\bgravy\\b/i",
+      "wrong_pattern": "\\bon this graphics\\b",
+      "wrong_flags": "gi",
+      "right": "on this braised pork rice"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmission restaurant\\b",
+      "wrong_flags": "gi",
+      "right": "Michelin star restaurant"
+    },
+    {
+      "context": "/\\btea\\b/i",
+      "wrong_pattern": "\\bhalloween tea\\b",
+      "wrong_flags": "gi",
+      "right": "Taiwanese tea"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(manion|banion) trees?\\b",
+      "wrong_flags": "gi",
+      "right": "banyan trees"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\banchorwan\\b",
+      "wrong_flags": "gi",
+      "right": "Angkor Wat"
+    },
+    {
+      "context": "/\\bice cream\\b/i",
+      "wrong_pattern": "\\beye clean\\b",
+      "wrong_flags": "gi",
+      "right": "eye clinic"
+    },
+    {
+      "context": "/\\b(orange|electric|taiwan|rental)\\b/i",
+      "wrong_pattern": "\\bu ?bikes?\\b",
+      "wrong_flags": "gi",
+      "right": "public bike"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhigh speed real\\b",
+      "wrong_flags": "gi",
+      "right": "high speed rail"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhow to get her on\\b",
+      "wrong_flags": "gi",
+      "right": "how to get around"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btaiwan fast(?! food)\\b",
+      "wrong_flags": "gi",
+      "right": "Taiwan Pass"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bdaywine pass\\b",
+      "wrong_flags": "gi",
+      "right": "Day Pass"
+    },
+    {
+      "context": "/\\b(train station|boarded)\\b/i",
+      "wrong_pattern": "\\bthe next available tree\\b",
+      "wrong_flags": "gi",
+      "right": "the next available train"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bfree shadow\\b",
+      "wrong_flags": "gi",
+      "right": "free shuttle"
+    }
+  ],
+  "places": [
+    {
+      "context": null,
+      "wrong_pattern": "\\b(gaution|gaoxiang|giaoxiang)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(nequalian|balian|falian|balia)\\b",
+      "wrong_flags": "gi",
+      "right": "Hualien"
+    },
+    {
+      "context": "/\\bhotel\\b/i",
+      "wrong_pattern": "\\bhunten\\b",
+      "wrong_flags": "gi",
+      "right": "Taitung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpaito\\b",
+      "wrong_flags": "gi",
+      "right": "Taitung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btoroper\\b",
+      "wrong_flags": "gi",
+      "right": "Taroko"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bgarrington\\b",
+      "wrong_flags": "gi",
+      "right": "Tianxiang"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(sunshine high|a archite|very outfit) bridge\\b",
+      "wrong_flags": "gi",
+      "right": "Sansiantai Bridge"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bsandai island\\b",
+      "wrong_flags": "gi",
+      "right": "Sansiantai Island"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bq shine\\b",
+      "wrong_flags": "gi",
+      "right": "Chishang"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpound check\\b",
+      "wrong_flags": "gi",
+      "right": "paddy fields"
+    },
+    {
+      "context": "/\\bwater bridge\\b/i",
+      "wrong_pattern": "\\bin louis\\b",
+      "wrong_flags": "gi",
+      "right": "in Luye"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bfur guaran shan\\b",
+      "wrong_flags": "gi",
+      "right": "Fo Guang Shan"
+    },
+    {
+      "context": "/\\b(fur guaran|fo guang) shan\\b/i",
+      "wrong_pattern": "\\bfood museum\\b",
+      "wrong_flags": "gi",
+      "right": "Buddha Museum"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(kao sun|kalun|halsio)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\b(island|taiwan)\\b/i",
+      "wrong_pattern": "\\bgaussian\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bseason island\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin Island"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bseason oakry\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin Old Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bseries lighthouse\\b",
+      "wrong_flags": "gi",
+      "right": "Cihou Lighthouse"
+    },
+    {
+      "context": "/\\btaiwan\\b/i",
+      "wrong_pattern": "\\bin galaxy\\b",
+      "wrong_flags": "gi",
+      "right": "in Cijin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(tropic of panzer|chopin panzer)\\b",
+      "wrong_flags": "gi",
+      "right": "Tropic of Cancer"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btropical canaline\\b",
+      "wrong_flags": "gi",
+      "right": "Tropic of Cancer line"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(tai chu|tai chun|tai chung|tai chum|type chip|taicha|taichun)\\b",
+      "wrong_flags": "gi",
+      "right": "Taichung"
+    },
+    {
+      "context": "/\\bmuse of comics\\b/i",
+      "wrong_pattern": "\\bmuse of\\b",
+      "wrong_flags": "gi",
+      "right": "Museum of"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bjifen\\b",
+      "wrong_flags": "gi",
+      "right": "Jiufen"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bjiwashi\\b",
+      "wrong_flags": "gi",
+      "right": "Jinguashi"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bjinghua shi\\b",
+      "wrong_flags": "gi",
+      "right": "Jinguashi"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(ali shen|alishine|alicean)\\b",
+      "wrong_flags": "gi",
+      "right": "Alishan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bchi ai\\b",
+      "wrong_flags": "gi",
+      "right": "Chiayi"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bchi ae cd\\b",
+      "wrong_flags": "gi",
+      "right": "Chiayi"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bdownton chi\\b",
+      "wrong_flags": "gi",
+      "right": "Downtown Chiayi"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(gaussong|caushu)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\bvisit\\b/i",
+      "wrong_pattern": "\\bgaucho\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bxi jin island\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin Island"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bsichin\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bsichuan fish\\b",
+      "wrong_flags": "gi",
+      "right": "Sizihwan"
+    },
+    {
+      "context": "/\\b(warehouse|galler|cafe|street)\\b/i",
+      "wrong_pattern": "\\bhamas\\b",
+      "wrong_flags": "gi",
+      "right": "Hamasen"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpierre to art center\\b",
+      "wrong_flags": "gi",
+      "right": "Pier-2 Art Center"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bjuffan\\b",
+      "wrong_flags": "gi",
+      "right": "Jiufen"
+    },
+    {
+      "context": "/\\b(village|japanese|wooden)\\b/i",
+      "wrong_pattern": "\\b(hinoki|nokan|no kan) village\\b",
+      "wrong_flags": "gi",
+      "right": "Hinoki Village"
+    },
+    {
+      "context": "/\\b(bus|shuttle|free)\\b/i",
+      "wrong_pattern": "\\b(dre|pre) station\\b",
+      "wrong_flags": "gi",
+      "right": "TRA station"
+    }
+  ]
+}
