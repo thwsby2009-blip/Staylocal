@@ -63,22 +63,17 @@ export function getExtraSourceFixes(): Array<{
 export function registerExtraFixes(data: RemoteFixes): void {
   extraShortInput = data.shortInput ?? {}
   extraPhrases = data.phrases ?? []
-  extraSourceFixes = (data.sourceFixes ?? []).map((s) => {
-    return {
-      context: s.context === null || s.context === 'null' ? null : compileRegex(s.context),
-      wrong: compileRegex(
-        s.wrong_pattern,
-        s.wrong_flags || 'gi',
-      ),
-      right: s.right,
-    }
-  })
+  extraSourceFixes = []
+  const compile = (ctx: string | null): RegExp | null =>
+    ctx === null || ctx === 'null' ? null : compileRegex(ctx)
   // places 也進 sourceFixes 迴圈（PLACE_FIXES 本身就是 spread 進 SOURCE_FIXES 的同型條目）
-  for (const p of data.places ?? []) {
+  for (const s of [...(data.sourceFixes ?? []), ...(data.places ?? [])]) {
+    const wrong = compileRegex(s.wrong_pattern, s.wrong_flags || 'gi')
+    if (!wrong) continue // 遠端條目 regex 編譯失敗就跳過，不炸整個詞庫
     extraSourceFixes.push({
-      context: p.context === null || p.context === 'null' ? null : compileRegex(p.context),
-      wrong: compileRegex(p.wrong_pattern, p.wrong_flags || 'gi'),
-      right: p.right,
+      context: compile(s.context),
+      wrong,
+      right: s.right,
     })
   }
 }
