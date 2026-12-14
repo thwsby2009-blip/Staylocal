@@ -248,6 +248,8 @@ const PHRASE_FIXES: PhraseFix[] = [
   // 「向前移動」等正常譯文。等收集到更長的實際壞譯法再加。
   // ── 12-11 台南輪（e_2Q9_3vExA，截圖驗收譯文層錯誤）──
   { en: 'head on over', bad: ['終止'], good: '前往' }, // seg 8 "we gotta head on over to the next spot"→"終止到下一個地方"
+  // ── 12-11 台南輪 2（Z_IhLFJdBhM，截圖驗收譯文層錯誤）──
+  { en: 'hayashi department store', bad: ['海莎百貨商店'], good: '林百貨' }, // seg 21 Hayashi Department Store→「海莎百貨商店」
 ]
 
 /**
