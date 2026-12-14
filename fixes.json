@@ -886,6 +886,270 @@
       "wrong_pattern": "\\b(dre|pre) station\\b",
       "wrong_flags": "gi",
       "right": "TRA station"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\b(yao yo cho|jao yoko)\b",
+      "wrong_flags": "gi",
+      "right": "Xiaoliuqiu"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bkaohjong\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bbase rock\b",
+      "wrong_flags": "gi",
+      "right": "Vase Rock"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bshenfucker\b",
+      "wrong_flags": "gi",
+      "right": "Shanfu"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\btaurus path\b",
+      "wrong_flags": "gi",
+      "right": "beaten path"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bguanyan raw\b",
+      "wrong_flags": "gi",
+      "right": "Guanyin Rock"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bancient volume tree\b",
+      "wrong_flags": "gi",
+      "right": "Ancient Banyan Tree"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(taian|zhao|chaosheng)\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhand being tree house\\b",
+      "wrong_flags": "gi",
+      "right": "Anping Tree House"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bport zealandia\\b",
+      "wrong_flags": "gi",
+      "right": "Fort Zeelandia"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\banting street\\b",
+      "wrong_flags": "gi",
+      "right": "Anping Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bshenong street\\b",
+      "wrong_flags": "gi",
+      "right": "Shennong Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btai jiang harbor\\b",
+      "wrong_flags": "gi",
+      "right": "Taijiang Harbor"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bcork chikan\\b",
+      "wrong_flags": "gi",
+      "right": "Chikan Tower"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bchikan\\b",
+      "wrong_flags": "gi",
+      "right": "Chikan Tower"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bkanting\b",
+      "wrong_flags": "gi",
+      "right": "Kenting"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bsusan\b",
+      "wrong_flags": "gi",
+      "right": "Shoushan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bkachu\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bcalcium\b",
+      "wrong_flags": "gi",
+      "right": "Caoshan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\b(fu sheng sim fo|sun fong|sun foam|fu gong shan|fog guang shang)\b",
+      "wrong_flags": "gi",
+      "right": "Fo Guang Shan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btai shun\\b",
+      "wrong_flags": "gi",
+      "right": "Taichung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\b(thailand|tyan|tynan|thainan)\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bshukan tower\b",
+      "wrong_flags": "gi",
+      "right": "Chihkan Tower"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bshongong street\b",
+      "wrong_flags": "gi",
+      "right": "Shennong Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\btendron\b",
+      "wrong_flags": "gi",
+      "right": "Ten Drum Cultural Village"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bdachon\b",
+      "wrong_flags": "gi",
+      "right": "Da Chungman"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\bolifly\b",
+      "wrong_flags": "gi",
+      "right": "Holafly"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(tai nan|tinan|thaine|haina)\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(fhong|fojang|harrison) streets?\\b",
+      "wrong_flags": "gi",
+      "right": "Fuzhong Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bchignol street\\b",
+      "wrong_flags": "gi",
+      "right": "Shennong Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(gonfucius|gunificus)\\b",
+      "wrong_flags": "gi",
+      "right": "Confucius"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpan gong shu peng\\b",
+      "wrong_flags": "gi",
+      "right": "Pan Gong stone arch"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bbobati\\b",
+      "wrong_flags": "gi",
+      "right": "bubble tea"
+    },
+    {
+      "context": "/\\b(commercial|district|street)\\b/i",
+      "wrong_pattern": "\\b(goha|go wan)\\b",
+      "wrong_flags": "gi",
+      "right": "Guohua"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhaka people\\b",
+      "wrong_flags": "gi",
+      "right": "Hakka people"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\blei sha\\b",
+      "wrong_flags": "gi",
+      "right": "Lei Cha"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bguaba bao\\b",
+      "wrong_flags": "gi",
+      "right": "Gua Bao"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpeanut riddle\\b",
+      "wrong_flags": "gi",
+      "right": "peanut brittle"
+    },
+    {
+      "context": "/\\bbars?\\b/i",
+      "wrong_pattern": "\\baisha\\b",
+      "wrong_flags": "gi",
+      "right": "Asia"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\becho friendly\\b",
+      "wrong_flags": "gi",
+      "right": "eco friendly"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmil tea\\b",
+      "wrong_flags": "gi",
+      "right": "milk tea"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\blaptoes\\b",
+      "wrong_flags": "gi",
+      "right": "lactose"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bovalone tea\\b",
+      "wrong_flags": "gi",
+      "right": "oolong tea"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\ba time one\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
     }
   ]
 }

@@ -45,66 +45,7 @@ export const TAIWAN_COUNTIES = [
   // 3 市
   'Keelung',
   'Hsinchu City',
-  'Chiayi City',  // ── 12-11 小琉球輪（03HzxRptk5I，Brandi & Alan Xiaoliuqiu 25 things，117 段全捕）──
-  // 島名 Xiaoliuqiu（小琉球）：Yao Yo Cho（姚友町，seg 1）、Jao Yoko（濟洋島，seg 116）——皆非英文組合免語境
-  { context: null, wrong: /(yao yo cho|jao yoko)/gi, right: 'Xiaoliuqiu' },
-  // 高雄 Kaohsiung：Kaohjong（→「高中」，seg 1）——非英文組合免語境
-  { context: null, wrong: /kaohjong/gi, right: 'Kaohsiung' },
-  // 聽聽岩 Vase Rock：Base Rock（→「基石」「基地岩石」，seg 6/12）——非英文組合免語境
-  { context: null, wrong: /base rock/gi, right: 'Vase Rock' },
-  // 山福 Shanfu：Shenfucker（→「神府」，seg 14）——非英文組合免語境
-  { context: null, wrong: /shenfucker/gi, right: 'Shanfu' },
-  // 常路 beaten path：Taurus path（→「金牛座道路」，seg 43）——非英文組合免語境
-  { context: null, wrong: /taurus path/gi, right: 'beaten path' },
-  // 觀音岩 Guanyin Rock：Guanyan Raw（→「觀音原始」，seg 77）——非英文組合免語境
-  { context: null, wrong: /guanyan raw/gi, right: 'Guanyin Rock' },
-  // 古榕樹 Ancient Banyan Tree：ancient volume tree（→「古代卷樹」，seg 83）——非英文組合免語境
-  { context: null, wrong: /ancient volume tree/gi, right: 'Ancient Banyan Tree' },
-  // ── 12-11 台南輪（e_2Q9_3vExA，Brandi & Alan Tainan 8 things，44 段全捕）──
-  // 台南 Tainan：Taian（→「泰安」，seg 1/33 "Taianan Grand Mazu Temple"）、Zhao（→「趙」，seg 1 "came from Zhao"）、
-  // Chaosheng（→「山城/潮城」，seg 1 "from Chaosheng"）——皆非英文組合免語境
-  { context: null, wrong: /\b(taian|zhao|chaosheng)\b/gi, right: 'Tainan' },
-  // Anping Tree House：hand being tree house（→「一隻手中」，seg 2）——非英文組合免語境
-  { context: null, wrong: /\bhand being tree house\b/gi, right: 'Anping Tree House' },
-  // Fort Zeelandia：Port Zealandia（→「港口北部」，seg 8）——非英文組合免語境
-  { context: null, wrong: /\bport zealandia\b/gi, right: 'Fort Zeelandia' },
-  // Anping Street：Anting Street（→「安寧街」，seg 12）——非英文組合免語境
-  { context: null, wrong: /\banting street\b/gi, right: 'Anping Street' },
-  // Shennong Street：Shenong Street（→「深街」，seg 20）——非英文組合免語境
-  { context: null, wrong: /\bshenong street\b/gi, right: 'Shennong Street' },
-  // Taijiang Harbor：Tai Jiang harbor（→「太疆港」，seg 9）——非英文組合免語境
-  { context: null, wrong: /\btai jiang harbor\b/gi, right: 'Taijiang Harbor' },
-  // 赤嵌樓 Chikan Tower：cork chikan / Chikan（→「木Chikan」「荷蘭軟木塞」，seg 36）——非英文組合免語境
-  { context: null, wrong: /\bcork chikan\b/gi, right: 'Chikan Tower' },
-  { context: null, wrong: /\bchikan\b/gi, right: 'Chikan Tower' },
-  // ── 12-11 Liam Part 2 小琉球/高雄/佛光山/台中（LBdFGwozxK4，26 分鐘，75 段全捕）──
-  // 墾丁 Kenting：Kanting（seg 3/4「直到Kanting」「離開Kanting」）——非英文組合免語境
-  { context: null, wrong: /kanting/gi, right: 'Kenting' },
-  // 壽山 Shoushan：Susan（seg 3「Susan National Park」）→「蘇珊·國家公園」——非英文組合免語境
-  { context: null, wrong: /susan/gi, right: 'Shoushan' },
-  // 高雄 Kaohsiung：Kachu（seg 3「我們要去kachu」）——非英文組合免語境
-  { context: null, wrong: /kachu/gi, right: 'Kaohsiung' },
-  // 草山 Caoshan：Calcium（seg 17「Calcium. Calcium.」）→「鈣」——非英文詞免語境
-  { context: null, wrong: /calcium/gi, right: 'Caoshan' },
-  // 佛光山 Fo Guang Shan：Fu Sheng Sim Fo（seg 46）、Sun Fong（seg 47）、Sun foam（seg 47）、Fu Gong Shan（seg 53「傅恭山」）、Fog Guang Shang（seg 54「霧中尚寺」）——
-  // 多變體收齊一條，皆非英文組合免語境；ML Kit 對正確拼法 Fo Guang Shan 的譯法未實測，下輪看 dst
-  { context: null, wrong: /(fu sheng sim fo|sun fong|sun foam|fu gong shan|fog guang shang)/gi, right: 'Fo Guang Shan' },
-  // 台中 Taichung：Tai Shun（seg 70「泰順」）——非英文組合免語境
-  { context: null, wrong: /\btai shun\b/gi, right: 'Taichung' },  // ── 12-11 台南輪 2（Z_IhLFJdBhM，Sweet Ketchup 48 Hours in Tainan，35 段全捕）──
-  // 台南 Tainan：Thailand（→「泰國」，seg 1）、Tyan/Tynan/Thainan（seg 1/35）→「泰國」——
-  // ASR 對 Tainan 極不穩定，多變體收齊一條，非英文組合免語境
-  { context: null, wrong: /(thailand|tyan|tynan|thainan)/gi, right: 'Tainan' },
-  // 赤嵌樓 Chihkan Tower：Shukan Tower（→「舒峰塔」「分享塔」，seg 16/17）——非英文組合免語境
-  { context: null, wrong: /shukan tower/gi, right: 'Chihkan Tower' },
-  // 神農街 Shennong Street：Shongong Street（→「和鏡街」，seg 18）——非英文組合免語境
-  { context: null, wrong: /shongong street/gi, right: 'Shennong Street' },
-  // 十鼓文化村 Ten Drum Cultural Village：Tendron（→「肌腱文化村」，seg 25/29）——非英文組合免語境
-  { context: null, wrong: /tendron/gi, right: 'Ten Drum Cultural Village' },
-  // 大成門 Da Chungman：Dachon（→「大茶島」，seg 6）——非英文組合免語境
-  { context: null, wrong: /dachon/gi, right: 'Da Chungman' },
-  // Holafly eSIM：Olifly（seg 8）——品牌名免語境
-  { context: null, wrong: /olifly/gi, right: 'Holafly' },
-
+  'Chiayi City',
 ] as const;
 
 /**
@@ -231,6 +172,101 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: /\b(village|japanese|wooden)\b/i, wrong: /\b(hinoki|nokan|no kan) village\b/gi, right: 'Hinoki Village' },
   // 台鐵 TRA station：DRE/PRE station（TRA 錯聽）——掛 shuttle/bus/free 語境擋誤傷
   { context: /\b(bus|shuttle|free)\b/i, wrong: /\b(dre|pre) station\b/gi, right: 'TRA station' },
+  // ── 12-11 小琉球輪（03HzxRptk5I，Brandi & Alan Xiaoliuqiu 25 things，117 段全捕）──
+  // 島名 Xiaoliuqiu（小琉球）：Yao Yo Cho（姚友町，seg 1）、Jao Yoko（濟洋島，seg 116）——皆非英文組合免語境
+  { context: null, wrong: /(yao yo cho|jao yoko)/gi, right: 'Xiaoliuqiu' },
+  // 高雄 Kaohsiung：Kaohjong（→「高中」，seg 1）——非英文組合免語境
+  { context: null, wrong: /kaohjong/gi, right: 'Kaohsiung' },
+  // 聽聽岩 Vase Rock：Base Rock（→「基石」「基地岩石」，seg 6/12）——非英文組合免語境
+  { context: null, wrong: /base rock/gi, right: 'Vase Rock' },
+  // 山福 Shanfu：Shenfucker（→「神府」，seg 14）——非英文組合免語境
+  { context: null, wrong: /shenfucker/gi, right: 'Shanfu' },
+  // 常路 beaten path：Taurus path（→「金牛座道路」，seg 43）——非英文組合免語境
+  { context: null, wrong: /taurus path/gi, right: 'beaten path' },
+  // 觀音岩 Guanyin Rock：Guanyan Raw（→「觀音原始」，seg 77）——非英文組合免語境
+  { context: null, wrong: /guanyan raw/gi, right: 'Guanyin Rock' },
+  // 古榕樹 Ancient Banyan Tree：ancient volume tree（→「古代卷樹」，seg 83）——非英文組合免語境
+  { context: null, wrong: /ancient volume tree/gi, right: 'Ancient Banyan Tree' },
+  // ── 12-11 台南輪（e_2Q9_3vExA，Brandi & Alan Tainan 8 things，44 段全捕）──
+  // 台南 Tainan：Taian（→「泰安」，seg 1/33 "Taianan Grand Mazu Temple"）、Zhao（→「趙」，seg 1 "came from Zhao"）、
+  // Chaosheng（→「山城/潮城」，seg 1 "from Chaosheng"）——皆非英文組合免語境
+  { context: null, wrong: /\b(taian|zhao|chaosheng)\b/gi, right: 'Tainan' },
+  // Anping Tree House：hand being tree house（→「一隻手中」，seg 2）——非英文組合免語境
+  { context: null, wrong: /\bhand being tree house\b/gi, right: 'Anping Tree House' },
+  // Fort Zeelandia：Port Zealandia（→「港口北部」，seg 8）——非英文組合免語境
+  { context: null, wrong: /\bport zealandia\b/gi, right: 'Fort Zeelandia' },
+  // Anping Street：Anting Street（→「安寧街」，seg 12）——非英文組合免語境
+  { context: null, wrong: /\banting street\b/gi, right: 'Anping Street' },
+  // Shennong Street：Shenong Street（→「深街」，seg 20）——非英文組合免語境
+  { context: null, wrong: /\bshenong street\b/gi, right: 'Shennong Street' },
+  // Taijiang Harbor：Tai Jiang harbor（→「太疆港」，seg 9）——非英文組合免語境
+  { context: null, wrong: /\btai jiang harbor\b/gi, right: 'Taijiang Harbor' },
+  // 赤嵌樓 Chikan Tower：cork chikan / Chikan（→「木Chikan」「荷蘭軟木塞」，seg 36）——非英文組合免語境
+  { context: null, wrong: /\bcork chikan\b/gi, right: 'Chikan Tower' },
+  { context: null, wrong: /\bchikan\b/gi, right: 'Chikan Tower' },
+  // ── 12-11 Liam Part 2 小琉球/高雄/佛光山/台中（LBdFGwozxK4，26 分鐘，75 段全捕）──
+  // 墾丁 Kenting：Kanting（seg 3/4「直到Kanting」「離開Kanting」）——非英文組合免語境
+  { context: null, wrong: /kanting/gi, right: 'Kenting' },
+  // 壽山 Shoushan：Susan（seg 3「Susan National Park」）→「蘇珊·國家公園」——非英文組合免語境
+  { context: null, wrong: /susan/gi, right: 'Shoushan' },
+  // 高雄 Kaohsiung：Kachu（seg 3「我們要去kachu」）——非英文組合免語境
+  { context: null, wrong: /kachu/gi, right: 'Kaohsiung' },
+  // 草山 Caoshan：Calcium（seg 17「Calcium. Calcium.」）→「鈣」——非英文詞免語境
+  { context: null, wrong: /calcium/gi, right: 'Caoshan' },
+  // 佛光山 Fo Guang Shan：Fu Sheng Sim Fo（seg 46）、Sun Fong（seg 47）、Sun foam（seg 47）、Fu Gong Shan（seg 53「傅恭山」）、Fog Guang Shang（seg 54「霧中尚寺」）——
+  // 多變體收齊一條，皆非英文組合免語境；ML Kit 對正確拼法 Fo Guang Shan 的譯法未實測，下輪看 dst
+  { context: null, wrong: /(fu sheng sim fo|sun fong|sun foam|fu gong shan|fog guang shang)/gi, right: 'Fo Guang Shan' },
+  // 台中 Taichung：Tai Shun（seg 70「泰順」）——非英文組合免語境
+  { context: null, wrong: /\btai shun\b/gi, right: 'Taichung' },  // ── 12-11 台南輪 2（Z_IhLFJdBhM，Sweet Ketchup 48 Hours in Tainan，35 段全捕）──
+  // 台南 Tainan：Thailand（→「泰國」，seg 1）、Tyan/Tynan/Thainan（seg 1/35）→「泰國」——
+  // ASR 對 Tainan 極不穩定，多變體收齊一條，非英文組合免語境
+  { context: null, wrong: /(thailand|tyan|tynan|thainan)/gi, right: 'Tainan' },
+  // 赤嵌樓 Chihkan Tower：Shukan Tower（→「舒峰塔」「分享塔」，seg 16/17）——非英文組合免語境
+  { context: null, wrong: /shukan tower/gi, right: 'Chihkan Tower' },
+  // 神農街 Shennong Street：Shongong Street（→「和鏡街」，seg 18）——非英文組合免語境
+  { context: null, wrong: /shongong street/gi, right: 'Shennong Street' },
+  // 十鼓文化村 Ten Drum Cultural Village：Tendron（→「肌腱文化村」，seg 25/29）——非英文組合免語境
+  { context: null, wrong: /tendron/gi, right: 'Ten Drum Cultural Village' },
+  // 大成門 Da Chungman：Dachon（→「大茶島」，seg 6）——非英文組合免語境
+  { context: null, wrong: /dachon/gi, right: 'Da Chungman' },
+  // Holafly eSIM：Olifly（seg 8）——品牌名免語境
+  { context: null, wrong: /olifly/gi, right: 'Holafly' },
+  // ── 12-14 台南輪 3（757xm2JzdAc，Meljean Solon FoodTrip，63 段全捕，菲式口音）──
+  // 台南 Tainan 更多變體：Tai Nan（→「大楠」，seg 2/63）、Tinan（seg 5）、Thaine（→「泰恩」，seg 29）、
+  // Haina（→「海娜」，seg 46；多明尼加有同名城但此 App 語境極罕）——皆非常用英文組合
+  { context: null, wrong: /\b(tai nan|tinan|thaine|haina)\b/gi, right: 'Tainan' },
+  // 府中街 Fuzhong Street：Fhong/Fojang/Harrison street(s)（→「Fhong街」「佛像街」「哈里森街」，seg 1/8/11）
+  { context: null, wrong: /\b(fhong|fojang|harrison) streets?\b/gi, right: 'Fuzhong Street' },
+  // 神農街另一錯聽 Chignol Street（seg 56 誠實商店段）
+  { context: null, wrong: /\bchignol street\b/gi, right: 'Shennong Street' },
+  // 孔廟 Confucius 錯聽 Gonfucius Temp Hole／Gunificus Temple（seg 3/5）——皆非英文詞
+  { context: null, wrong: /\b(gonfucius|gunificus)\b/gi, right: 'Confucius' },
+  // 泮宮石坊 Pan Gong Shu Peng（→「潘宮鵬」，seg 2，孔廟前石坊）
+  { context: null, wrong: /\bpan gong shu peng\b/gi, right: 'Pan Gong stone arch' },
+  // Bobati＝bubble tea 錯聽（seg 3 「在 Bobati 之前」→ ML Kit 原樣保留）
+  { context: null, wrong: /\bbobati\b/gi, right: 'bubble tea' },
+  // 國華街商圈：Goha/Go Wan（→「Goha」「Go Wan區」，seg 43/46）——掛 commercial/district/street 語境
+  { context: /\b(commercial|district|street)\b/i, wrong: /\b(goha|go wan)\b/gi, right: 'Guohua' },
+  // 客家 Haka people（→「議員的人」「員的人」，seg 22 擂茶段）
+  { context: null, wrong: /\bhaka people\b/gi, right: 'Hakka people' },
+  // 擂茶 Lei Sha（→「雷沙」，seg 22；Lei Cha 為正確拼法）
+  { context: null, wrong: /\blei sha\b/gi, right: 'Lei Cha' },
+  // 割包 Guaba Bao（→「古巴保安」，seg 33 割包段）
+  { context: null, wrong: /\bguaba bao\b/gi, right: 'Gua Bao' },
+  // 花生糖 Peanut Riddle（→「花生謎語」，seg 46 進福花生糖段）
+  { context: null, wrong: /\bpeanut riddle\b/gi, right: 'peanut brittle' },
+  // Asia's 50 Best Bars：Aisha（→「Aisha的50個最佳酒吧」，seg 63）——掛 bars 語境擋人名誤傷
+  { context: /\bbars?\b/i, wrong: /\baisha\b/gi, right: 'Asia' },
+  // eco friendly 錯聽 echo friendly（→「回聲友好」「呼應」，seg 9/10/11 環保商店段）
+  { context: null, wrong: /\becho friendly\b/gi, right: 'eco friendly' },
+  // milk tea 錯聽 mil tea（→「米爾茶」，seg 10）
+  { context: null, wrong: /\bmil tea\b/gi, right: 'milk tea' },
+  // lactose intolerant 錯聽 laptoes（→「易溶性」，seg 44 椰子甜點段）
+  { context: null, wrong: /\blaptoes\b/gi, right: 'lactose' },
+  // oolong tea 錯聽 ovalone tea（→「卵子茶」，seg 49 gelato 段）
+  { context: null, wrong: /\bovalone tea\b/gi, right: 'oolong tea' },
+  // Tainan 錯聽 a time one（→「一個是」，seg 10 「Tainan 是珍珠奶茶出生地」）——非英文組合
+  { context: null, wrong: /\ba time one\b/gi, right: 'Tainan' },
 ]
 
 /**
