@@ -420,6 +420,20 @@
         "海莎百貨商店"
       ],
       "good": "林百貨"
+    },
+    {
+      "en": "holafly",
+      "bad": [
+        "橄欖"
+      ],
+      "good": "Holafly（eSIM）"
+    },
+    {
+      "en": "chicken fat plants",
+      "bad": [
+        "雞肉脂肪植物"
+      ],
+      "good": "雞肉飯糰"
     }
   ],
   "sourceFixes": [
@@ -732,7 +746,7 @@
       "right": "Kaohsiung"
     },
     {
-      "context": "/\\b(island|taiwan)\\b/i",
+      "context": "/\\b(island|taiwan|music|port|art|metro|station|pagodas?|city)\\b/i",
       "wrong_pattern": "\\bgaussian\\b",
       "wrong_flags": "gi",
       "right": "Kaohsiung"
@@ -1150,6 +1164,66 @@
       "wrong_pattern": "\\ba time one\\b",
       "wrong_flags": "gi",
       "right": "Tainan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(gaosong|gao song|gao seong|galsiong|gaoseong|gaooseong|gaussel|godas|gaos on)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bin gauss\\b",
+      "wrong_flags": "gi",
+      "right": "in Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btaihei\\b",
+      "wrong_flags": "gi",
+      "right": "Taipei"
+    },
+    {
+      "context": "/\\b(capital|guide|compare)\\b/i",
+      "wrong_pattern": "\\btai hang\\b",
+      "wrong_flags": "gi",
+      "right": "Taipei"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhammerson\\b",
+      "wrong_flags": "gi",
+      "right": "Hamasen"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bshann mountain\\b",
+      "wrong_flags": "gi",
+      "right": "Shoushan Mountain"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bformosa bavar\\b",
+      "wrong_flags": "gi",
+      "right": "Formosa Boulevard"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bdling street\\b",
+      "wrong_flags": "gi",
+      "right": "Jilin Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmoonin\\b",
+      "wrong_flags": "gi",
+      "right": "Moomin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bformos and rock macros?\\b",
+      "wrong_flags": "gi",
+      "right": "formosan rock macaques"
     }
   ]
 }

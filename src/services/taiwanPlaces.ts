@@ -108,7 +108,7 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: /\b(fur guaran|fo guang) shan\b/i, wrong: /\bfood museum\b/gi, right: 'Buddha Museum' },
   // 高雄 Kaohsiung 新變體：Kao Sun／Kalun／Halsio 非英文詞免語境；Gaussian 是真實數學詞，掛 island/taiwan 語境
   { context: null, wrong: /\b(kao sun|kalun|halsio)\b/gi, right: 'Kaohsiung' },
-  { context: /\b(island|taiwan)\b/i, wrong: /\bgaussian\b/gi, right: 'Kaohsiung' },
+  { context: /\b(island|taiwan|music|port|art|metro|station|pagodas?|city)\b/i, wrong: /\bgaussian\b/gi, right: 'Kaohsiung' }, // 12-14 高雄輪 5 放寬：Music Centre/Port/Art Centre/Metro 實例皆無 taiwan 字眼
   // 旗津 Cijin：Season Island／Season Oakry（Old Street）／series lighthouse（Cihou Lighthouse）；
   // Galaxy 為真詞（lived in Galaxy ← lived in Cijin），掛 taiwan 語境
   { context: null, wrong: /\bseason island\b/gi, right: 'Cijin Island' },
@@ -267,6 +267,29 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: null, wrong: /\bovalone tea\b/gi, right: 'oolong tea' },
   // Tainan 錯聽 a time one（→「一個是」，seg 10 「Tainan 是珍珠奶茶出生地」）——非英文組合
   { context: null, wrong: /\ba time one\b/gi, right: 'Tainan' },
+  // ── 12-14 高雄輪 5（fUkV29rGvmE，Sweet Ketchup 48h Kaohsiung，25 段全捕）──
+  // Kaohsiung 變體大爆發（第五部片）：Gaosong 系 8 種拼法一條收齊——
+  // Gao Seong（→「高力」）、Galsiong（→「吉拉尼夫」）、Gaosong/Gaoseong/Gaooseong（→「高索」）、
+  // Gaussel（→「gaussel」原樣）、Godas（→「戈斯」）、Gaos on（→「高斯」）。皆非英文詞免語境
+  { context: null, wrong: /\b(gaosong|gao song|gao seong|galsiong|gaoseong|gaooseong|gaussel|godas|gaos on)\b/gi, right: 'Kaohsiung' },
+  // in Gauss（seg 20 「第二天 in Gauss」）：gauss 是物理單位（高斯），單獨不收；in gauss 非正常英文免語境
+  { context: null, wrong: /\bin gauss\b/gi, right: 'in Kaohsiung' },
+  // 台北 Taipei 首樣：Taihei（seg 1/5 「Taihei 101」→原樣）——非英文詞免語境
+  { context: null, wrong: /\btaihei\b/gi, right: 'Taipei' },
+  // Tai Hang（seg 25 「travel guide of Tai Hang」→「大掛」）——香港有同名大坑，掛 capital/guide/compare 語境
+  { context: /\b(capital|guide|compare)\b/i, wrong: /\btai hang\b/gi, right: 'Taipei' },
+  // 哈瑪星 Hammerson Railway Cultural Park（seg 11 →「hammerson鐵路文化公園」）——非英文詞免語境
+  { context: null, wrong: /\bhammerson\b/gi, right: 'Hamasen' },
+  // 壽山 Shann Mountain（seg 13 →「山山」）——非英文組合免語境
+  { context: null, wrong: /\bshann mountain\b/gi, right: 'Shoushan Mountain' },
+  // Formosa Boulevard 錯聽 Formosa Bavar（seg 15 →「Formosa Bavar Station」原樣）——綁定特殊免語境
+  { context: null, wrong: /\bformosa bavar\b/gi, right: 'Formosa Boulevard' },
+  // 吉林街 Jilin Street 錯聽 Dling Street（seg 24）——非英文組合免語境
+  { context: null, wrong: /\bdling street\b/gi, right: 'Jilin Street' },
+  // Moomin 錯聽 Moonin（seg 9，Pier-2 快閃店）——非英文詞免語境
+  { context: null, wrong: /\bmoonin\b/gi, right: 'Moomin' },
+  // Formosan rock macaque 錯聽 formos and rock macros（seg 13 →「福爾摩斯和岩石宏」）——非英文組合免語境
+  { context: null, wrong: /\bformos and rock macros?\b/gi, right: 'formosan rock macaques' },
 ]
 
 /**
