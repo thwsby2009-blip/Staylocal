@@ -290,6 +290,29 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: null, wrong: /\bmoonin\b/gi, right: 'Moomin' },
   // Formosan rock macaque 錯聽 formos and rock macros（seg 13 →「福爾摩斯和岩石宏」）——非英文組合免語境
   { context: null, wrong: /\bformos and rock macros?\b/gi, right: 'formosan rock macaques' },
+  // ── 12-14 高雄輪 6（4qsqNZ2mQT0，WeWanderlustCo 15 Things Kaohsiung，50 段全捕）──
+  // Kaohsiung 變體（第六部片，雙人旁白）：Kaohjiang/Kajiang/Kahjong/Kajon/Kajan/Kau Jan/Kao Zheng/
+  // Cao Jung（→「曹操」！）/Coj/Phaiang/Piang——皆非英文組合免語境
+  { context: null, wrong: /\b(kaohjiang|kajiang|kahjong|kajon|kajan|kau jan|kao zheng|cao jung|coj|phaiang|piang)\b/gi, right: 'Kaohsiung' },
+  // 真實詞撞名需語境：Kaizen（改善）、Cajun（克里奧菜系）、Cauchy（數學家柯西）、Cushing——
+  // 本片實測語境：Kaizen 後接 Taiwan、Cajun 前有 water、Cauchy/Cushing 後接 felt
+  { context: /\btaiwan\b/i, wrong: /\bkaizen\b/gi, right: 'Kaohsiung' },
+  { context: /\bwater\b/i, wrong: /\bcajun\b/gi, right: 'Kaohsiung' },
+  { context: /\bfelt\b/i, wrong: /\b(cauchy|cushing)\b/gi, right: 'Kaohsiung' },
+  // 旗津新變體：Sigeon Island（seg 22 兩次）、Sitten Island（seg 47 →「他的島嶼」）——非英文組合
+  { context: null, wrong: /\b(sigeon|sitten) island\b/gi, right: 'Cijin Island' },
+  // 夜市：Reefang（瑞豐夜市 Ruifeng；注意瑞芳 Ruifang 在新北，掛 night market 語境）、
+  // Louis/Louie night market（六合夜市 Liuhe）
+  { context: /\bnight market\b/i, wrong: /\breefang\b/gi, right: 'Ruifeng' },
+  { context: null, wrong: /\b(louis|louie) night market\b/gi, right: 'Liuhe Night Market' },
+  // 蓮池潭 Lotus Pond 錯聽：Lotus Pine（→「蓮花杉木」）、Lotus pot（→「蓮花盆」）——非正常英文組合
+  { context: null, wrong: /\blotus (pine|pot)\b/gi, right: 'Lotus Pond' },
+  // Klook 客路錯聽 Clube（seg 1 租車段）——非英文詞
+  { context: null, wrong: /\bclube\b/gi, right: 'Klook' },
+  // Family Mart 錯聽：Family Mars（→「家庭火星」）/family marks（→「家族痕跡」）/family mind——皆非常用組合
+  { context: null, wrong: /\bfamily (mars|marks|mind)\b/gi, right: 'Family Mart' },
+  // MRT 錯聽 MIT（→「麻省理工學院」，seg 2/30 兩次）——MIT 是真實縮寫，掛 station/lrt/metro/card/payment 語境
+  { context: /\b(station|lrt|metro|card|payment)\b/i, wrong: /\bmit\b/gi, right: 'MRT' },
 ]
 
 /**

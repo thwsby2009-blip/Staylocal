@@ -242,7 +242,7 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'food court', bad: ['食品院'], good: '美食街' }, // 美食街直譯成「食品院」（12-10 實測；院≠街）
   { en: 'star fruit', bad: ['星果汁'], good: '楊桃汁' }, // star fruit juice＝楊桃汁（12-10 實測壞譯「星果汁」；只收實測）
   { en: 'fault line', bad: ['故障線'], good: '斷層線' }, // 地震博物館語境的 fault＝斷層，非故障
-  { en: 'easy card', bad: ['易消化的卡片'], good: '悠遊卡' }, // 悠遊卡（EasyCard）官方英文名直譯（12-10 實測）
+  { en: 'easy card', bad: ['易消化的卡片', '易卡'], good: '悠遊卡' }, // 悠遊卡（EasyCard）官方英文名直譯（12-10 實測；12-14 補「易卡」變體）
   // ── 12-10 九份（新北首樣）：ASR 拼對 Jiufen，ML Kit 照樣譯「九芬」——地名翻譯層錯誤，片語雙門檻救援。
   // en 要兩條：fixPhrases 對「原始來源」比對（translateText 傳入的是預處理前的 text），
   // ASR 聽成 Jifen 時原始來源只有 jifen、聽成 Jiufen 時只有 jiufen；兩種拼法預處理後都進 Jiufen，
@@ -258,6 +258,10 @@ const PHRASE_FIXES: PhraseFix[] = [
   // ── 12-14 高雄輪 5（fUkV29rGvmE，log 驗收譯文層）──
   { en: 'holafly', bad: ['橄欖'], good: 'Holafly（eSIM）' }, // 來源層已修 Olifly→Holafly，ML Kit 仍當 olive 譯「橄欖」；en 綁定擋真 olive 誤傷
   { en: 'chicken fat plants', bad: ['雞肉脂肪植物'], good: '雞肉飯糰' }, // chicken fan tuan（飯糰）錯聽 fat plants
+  // ── 12-14 高雄輪 6（4qsqNZ2mQT0，log 驗收譯文層）──
+  { en: 'love river', bad: ['愛情河'], good: '愛河' }, // 高雄愛河：ML Kit 直譯「愛情河」（12-14 實測）
+  { en: 'dragon and tiger pagodas', bad: ['龍和老虎塔', '龍池塘和老虎塔'], good: '龍虎塔' }, // 蓮池潭龍虎塔（12-14 實測兩種壞譯）
+  { en: 'an easy car', bad: ['一輛輕鬆的車'], good: '一張悠遊卡' }, // EasyCard 錯聽 easy car（12-14 實測）
 ]
 
 /**

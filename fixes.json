@@ -389,7 +389,8 @@
     {
       "en": "easy card",
       "bad": [
-        "易消化的卡片"
+        "易消化的卡片",
+        "易卡"
       ],
       "good": "悠遊卡"
     },
@@ -434,6 +435,28 @@
         "雞肉脂肪植物"
       ],
       "good": "雞肉飯糰"
+    },
+    {
+      "en": "love river",
+      "bad": [
+        "愛情河"
+      ],
+      "good": "愛河"
+    },
+    {
+      "en": "dragon and tiger pagodas",
+      "bad": [
+        "龍和老虎塔",
+        "龍池塘和老虎塔"
+      ],
+      "good": "龍虎塔"
+    },
+    {
+      "en": "an easy car",
+      "bad": [
+        "一輛輕鬆的車"
+      ],
+      "good": "一張悠遊卡"
     }
   ],
   "sourceFixes": [
@@ -1224,6 +1247,72 @@
       "wrong_pattern": "\\bformos and rock macros?\\b",
       "wrong_flags": "gi",
       "right": "formosan rock macaques"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(kaohjiang|kajiang|kahjong|kajon|kajan|kau jan|kao zheng|cao jung|coj|phaiang|piang)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\btaiwan\\b/i",
+      "wrong_pattern": "\\bkaizen\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\bwater\\b/i",
+      "wrong_pattern": "\\bcajun\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\bfelt\\b/i",
+      "wrong_pattern": "\\b(cauchy|cushing)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(sigeon|sitten) island\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin Island"
+    },
+    {
+      "context": "/\\bnight market\\b/i",
+      "wrong_pattern": "\\breefang\\b",
+      "wrong_flags": "gi",
+      "right": "Ruifeng"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(louis|louie) night market\\b",
+      "wrong_flags": "gi",
+      "right": "Liuhe Night Market"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\blotus (pine|pot)\\b",
+      "wrong_flags": "gi",
+      "right": "Lotus Pond"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bclube\\b",
+      "wrong_flags": "gi",
+      "right": "Klook"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bfamily (mars|marks|mind)\\b",
+      "wrong_flags": "gi",
+      "right": "Family Mart"
+    },
+    {
+      "context": "/\\b(station|lrt|metro|card|payment)\\b/i",
+      "wrong_pattern": "\\bmit\\b",
+      "wrong_flags": "gi",
+      "right": "MRT"
     }
   ]
 }
