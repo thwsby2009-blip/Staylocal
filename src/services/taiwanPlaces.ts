@@ -336,6 +336,19 @@ export const PLACE_FIXES: PlaceFix[] = [
   // 香杉 incense cedar：insect cedar（seg 16 「insect cedar forest」→「昆蟲雪松林」）——incense→insects 已知混淆；
   // 掛 forest/cedar 語境（insect cedar 非正常英文其實夠特殊，保守掛語境）
   { context: /\b(forest|cedar)\b/i, wrong: /\binsect cedar\b/gi, right: 'incense cedar' },
+  // ── 12-14 墾丁輪（KJtHARi2aNk，Max and Jacqui Biking Taiwan Day 9，44 段全捕）──
+  // 墾丁 Kenting 首樣（路線圖最後的南台灣空白）：Kielung National Park（seg 1→「kielung國家公園」——
+  // ASR 拿基隆 Kielung 的拼法套到 Kenting 上！Kielung 為真實地名，掛 national park 語境）
+  { context: /\bnational park\b/i, wrong: /\bkielung\b/gi, right: 'Kenting' },
+  // 台南 Tainan 再 +1：Thayman（seg 9→原樣）——非英文組合免語境
+  { context: null, wrong: /\bthayman\b/gi, right: 'Tainan' },
+  // 台灣最南端 southern tip：Salytip（seg 22→「Salytip」原樣）——非英文組合免語境
+  { context: null, wrong: /\bsalytip\b/gi, right: 'southern tip' },
+  // 枋寮 Fang-Liao Station：從上下文（train station going further south）推斷，本段 ASR 只出 R train
+  // station——R train 非正常英文，掛 station 語境導向 TRA（台鐵）
+  { context: /\bstation\b/i, wrong: /\br train\b/gi, right: 'TRA train' },
+  // 螃蟹 crab：cuffy bow（seg 38「I'm touching a real life cuffy bow」→「貓貓弓」）——非英文組合免語境
+  { context: null, wrong: /\bcuffy bow\b/gi, right: 'crab' },
 ]
 
 /**

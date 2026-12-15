@@ -473,43 +473,43 @@
       "right": "grass carp"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bbig grassy(?=\\s*[.,!?]|\\s*$)",
       "wrong_flags": "gi",
       "right": "big grass carp"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\b(few|the|a|some|this|that|front|one|nice big) cars\\b",
       "wrong_flags": "gi",
       "right": "$1 carps"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\b(few|the|a|some|this|that|front|one|nice big) car\\b",
       "wrong_flags": "gi",
       "right": "$1 carp"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bfish for cars\\b",
       "wrong_flags": "gi",
       "right": "fish for carps"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bfish for car\\b",
       "wrong_flags": "gi",
       "right": "fish for carp"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\b(hoovering|poovering|powering) (anything|everything|else|bits and bobs)\\b",
       "wrong_flags": "gi",
       "right": "eating $2"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\b(hoovering|poovering)\\b",
       "wrong_flags": "gi",
       "right": "eating"
@@ -527,7 +527,7 @@
       "right": "carp fish"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bchoking (a bit of |some )?bread\\b",
       "wrong_flags": "gi",
       "right": "chucking $1bread"
@@ -545,7 +545,7 @@
       "right": "savaging it"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bbig grass(?=\\s*[.,!?]|\\s*$)",
       "wrong_flags": "gi",
       "right": "big carp"
@@ -569,19 +569,19 @@
       "right": "carp along"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\beyeless car\\b",
       "wrong_flags": "gi",
       "right": "eyeless carp"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bcool up\\b",
       "wrong_flags": "gi",
       "right": "pool up"
     },
     {
-      "context": "__VAR__FISHING_CONTEXT",
+      "context": "FISHING_CONTEXT",
       "wrong_pattern": "\\bslack pole\\b",
       "wrong_flags": "gi",
       "right": "slack pool"
@@ -1373,6 +1373,36 @@
       "wrong_pattern": "\\binsect cedar\\b",
       "wrong_flags": "gi",
       "right": "incense cedar"
+    },
+    {
+      "context": "/\\bnational park\\b/i",
+      "wrong_pattern": "\\bkielung\\b",
+      "wrong_flags": "gi",
+      "right": "Kenting"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bthayman\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bsalytip\\b",
+      "wrong_flags": "gi",
+      "right": "southern tip"
+    },
+    {
+      "context": "/\\bstation\\b/i",
+      "wrong_pattern": "\\br train\\b",
+      "wrong_flags": "gi",
+      "right": "TRA train"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bcuffy bow\\b",
+      "wrong_flags": "gi",
+      "right": "crab"
     }
   ]
 }
