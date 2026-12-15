@@ -313,6 +313,29 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: null, wrong: /\bfamily (mars|marks|mind)\b/gi, right: 'Family Mart' },
   // MRT 錯聽 MIT（→「麻省理工學院」，seg 2/30 兩次）——MIT 是真實縮寫，掛 station/lrt/metro/card/payment 語境
   { context: /\b(station|lrt|metro|card|payment)\b/i, wrong: /\bmit\b/gi, right: 'MRT' },
+  // ── 12-14 阿里山輪 2（YpQtjxz40kM，Mike and Ashley Alishan 專片，87 段全捕）──
+  // 阿里山 Alishan 再 +8 變體（第二部片）：Alasan（seg 1 原樣）、Ali Son（seg 2→「阿里的兒子」！）、
+  // Ali San（seg 3/76→「阿里聖」）、Ali Song（seg 81→「阿里歌」）、Ali Sonic（seg 42→「阿里聲波」）、
+  // Ali shot（seg 5→「衚衕射門」）、Hallystan（seg 40→「Hallystan休閒區」）——皆非英文組合免語境
+  { context: null, wrong: /\b(alasan|ali son|ali san|ali song|ali sonic|ali shot|hallystan)\b/gi, right: 'Alishan' },
+  // A Star（seg 52 「只能在 A Star 地區買的啤酒」→「星空」）——A* 是搜尋演算法真實詞，掛 beer/area 語境
+  { context: /\b(beer|area)\b/i, wrong: /\ba star\b/gi, right: 'Alishan' },
+  // 奮起湖 Fenqihu 首輪 5 變體：Fenji（seg 3→「芬吉」）、Fenjihu（seg 70→「汾濟湖」）、
+  // Fanchihu（seg 7→「阜南」「菲施湖」）、Ben Chihu（seg 6 原樣）、Fenchy Goo（seg 20→「騙子」）——皆非英文組合
+  { context: null, wrong: /\b(fenji|fenjihu|fanchihu|ben chihu|fenchy goo)\b/gi, right: 'Fenqihu' },
+  // 嘉義 Chiayi 又一變體：Shi'i Yi（seg 3/70→「石伊易」，撇號錯插）——非英文組合
+  { context: null, wrong: /\bshi'?i yi\b/gi, right: 'Chiayi' },
+  // 神木站 Shenmu Station：Shenyu Station（seg 81→「沉宇站」）——阿里山林鐵神木站
+  { context: null, wrong: /\bshenyu station\b/gi, right: 'Shenmu Station' },
+  // 山葵 wasabi：Masabi（seg 44-46→原樣「斯巴比」）——非英文詞免語境
+  { context: null, wrong: /\bmasabi\b/gi, right: 'wasabi' },
+  // 榻榻米 tatami：Titani（seg 38 「on a Titani with a mattress on the floor」→「泰坦尼」）——掛 japanese 語境
+  { context: /\bjapanese\b/i, wrong: /\btitani\b/gi, right: 'tatami' },
+  // 肉鬆 pork floss：pork five（seg 59 「we've got pork five」→「豬肉五」）——非正常英文
+  { context: null, wrong: /\bpork five\b/gi, right: 'pork floss' },
+  // 香杉 incense cedar：insect cedar（seg 16 「insect cedar forest」→「昆蟲雪松林」）——incense→insects 已知混淆；
+  // 掛 forest/cedar 語境（insect cedar 非正常英文其實夠特殊，保守掛語境）
+  { context: /\b(forest|cedar)\b/i, wrong: /\binsect cedar\b/gi, right: 'incense cedar' },
 ]
 
 /**

@@ -391,6 +391,11 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: /\b(train station|boarded)\b/i, wrong: /\bthe next available tree\b/gi, right: 'the next available train' },
   // 自由影子 free shadow→free shuttle（seg 7；seg 7 ASR「free shuttle」的錯聽，ML Kit 譯「自由影子」）
   { context: null, wrong: /\bfree shadow\b/gi, right: 'free shuttle' },
+  // ── 12-14 阿里山輪 2（YpQtjxz40kM）──
+  // pilsners and lagers（啤酒種類）錯聽 Hilsner's and Laughs（→「希爾德納的笑聲」）——掛 beer 語境
+  { context: /\bbeer\b/i, wrong: /\bhilsner'?s and laughs\b/gi, right: 'pilsners and lagers' },
+  // bento box（便當）錯聽 mental box（→「心理盒」）——mental box 非正常英文免語境
+  { context: null, wrong: /\bmental box\b/gi, right: 'bento box' },
   ...PLACE_FIXES,
 ]
 

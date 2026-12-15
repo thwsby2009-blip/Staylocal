@@ -681,6 +681,12 @@
       "wrong_pattern": "\\bfree shadow\\b",
       "wrong_flags": "gi",
       "right": "free shuttle"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmental box\\b",
+      "wrong_flags": "gi",
+      "right": "bento box"
     }
   ],
   "places": [
@@ -797,6 +803,12 @@
       "wrong_pattern": "\\bin galaxy\\b",
       "wrong_flags": "gi",
       "right": "in Cijin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bwar['\\u2019]?s cape\\b",
+      "wrong_flags": "gi",
+      "right": "Shimen Cave"
     },
     {
       "context": null,
@@ -1313,6 +1325,54 @@
       "wrong_pattern": "\\bmit\\b",
       "wrong_flags": "gi",
       "right": "MRT"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(alasan|ali son|ali san|ali song|ali sonic|ali shot|hallystan)\\b",
+      "wrong_flags": "gi",
+      "right": "Alishan"
+    },
+    {
+      "context": "/\\b(beer|area)\\b/i",
+      "wrong_pattern": "\\ba star\\b",
+      "wrong_flags": "gi",
+      "right": "Alishan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(fenji|fenjihu|fanchihu|ben chihu|fenchy goo)\\b",
+      "wrong_flags": "gi",
+      "right": "Fenqihu"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bshenyu station\\b",
+      "wrong_flags": "gi",
+      "right": "Shenmu Station"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmasabi\\b",
+      "wrong_flags": "gi",
+      "right": "wasabi"
+    },
+    {
+      "context": "/\\bjapanese\\b/i",
+      "wrong_pattern": "\\btitani\\b",
+      "wrong_flags": "gi",
+      "right": "tatami"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bpork five\\b",
+      "wrong_flags": "gi",
+      "right": "pork floss"
+    },
+    {
+      "context": "/\\b(forest|cedar)\\b/i",
+      "wrong_pattern": "\\binsect cedar\\b",
+      "wrong_flags": "gi",
+      "right": "incense cedar"
     }
   ]
 }
