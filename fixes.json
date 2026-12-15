@@ -1403,6 +1403,30 @@
       "wrong_pattern": "\\bcuffy bow\\b",
       "wrong_flags": "gi",
       "right": "crab"
+    },
+    {
+      "context": "/\\b(bike|loop|coast|southshore|shore)\\b/i",
+      "wrong_pattern": "\\b(walen|paul yann)\\b",
+      "wrong_flags": "gi",
+      "right": "Hualien"
+    },
+    {
+      "context": "/\\bfrom\\b/i",
+      "wrong_pattern": "\\brufen\\b",
+      "wrong_flags": "gi",
+      "right": "Ruisui"
+    },
+    {
+      "context": "/\\btrain\\b/i",
+      "wrong_pattern": "\\bjupin\\b",
+      "wrong_flags": "gi",
+      "right": "Ruisui"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bcenaco park\\b",
+      "wrong_flags": "gi",
+      "right": "Qixingtan Park"
     }
   ]
 }

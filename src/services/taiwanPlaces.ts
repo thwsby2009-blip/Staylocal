@@ -349,6 +349,22 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: /\bstation\b/i, wrong: /\br train\b/gi, right: 'TRA train' },
   // 螃蟹 crab：cuffy bow（seg 38「I'm touching a real life cuffy bow」→「貓貓弓」）——非英文組合免語境
   { context: null, wrong: /\bcuffy bow\b/gi, right: 'crab' },
+  // ── 12-14 花蓮輪 2（wNeDOKTmrc8，Keith & Dev Hualien Coastal Bike Loop，56 段全捕）──
+  // 花蓮 Hualien 變體（第二部片，與 Sophie 輪 Nequalian/Balian/Falian/Balia 完全不同）：
+  // Walen（seg 47→「瓦倫」）、Paul Yann（seg 43→「保羅yann」）、volume（seg 46 bike loop of volume）
+  // ——Walen 是德文常見姓氏、Paul Yann 像人名，皆掛 bike/loop/coast/southshore 語境
+  { context: /\b(bike|loop|coast|southshore|shore)\b/i, wrong: /\b(walen|paul yann)\b/gi, right: 'Hualien' },
+  // Hualien 導向正確拼法後 ML Kit 仍譯對「花蓮」（seg 1 實證），故只修錯聽
+  // 太魯閣 Taroko（seg 56 正確拼法存活）；瑞穗/玉里方向：Rufen（seg 2→「rufen」原樣，
+  // 上下文「from Rufin...take a bus」）——掛 from 語境
+  { context: /\bfrom\b/i, wrong: /\brufen\b/gi, right: 'Ruisui' },
+  // 瑞穗 Rueifeng/Jupin（seg 2→「朱賓」，出發地瑞穗方向的另一錯聽）——掛 train 語境
+  { context: /\btrain\b/i, wrong: /\bjupin\b/gi, right: 'Ruisui' },
+  // 七星潭 Chihsingtan／Pacific Ocean Park（seg 1 正確拼法存活）
+  // 七星潭周邊：Cenaco Park（seg 47→「cenaco公園」）——非英文組合免語境
+  { context: null, wrong: /\bcenaco park\b/gi, right: 'Qixingtan Park' },
+  // 花蓮空軍基地（seg 11）：Balian（→「花蓮」譯對但 Balian 是 Sophie 輪已收的錯聽變體，重複出現＝穩定錯聽）
+  // 已收，免重複
 ]
 
 /**
