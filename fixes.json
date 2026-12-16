@@ -1469,6 +1469,48 @@
       "wrong_pattern": "\\blotus home\\b",
       "wrong_flags": "gi",
       "right": "Lotus Pond"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(kaoshan|kao sheng|kaohsheng|kaosheng|kao shun|kaoshen|kaoshun|kaox?h+ing|kaohcheng|kao shang|kaohsiang|kao shu|chaoshun|couchun)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btacao\\b",
+      "wrong_flags": "gi",
+      "right": "Takao"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(chi jin|qi jin)\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin"
+    },
+    {
+      "context": "/\\bnight market\\b/i",
+      "wrong_pattern": "\\b(reethang|refang)\\b",
+      "wrong_flags": "gi",
+      "right": "Ruifeng"
+    },
+    {
+      "context": "/\\b(buddha|museum)\\b/i",
+      "wrong_pattern": "\\bfog (guang|wang) ?shan\\b",
+      "wrong_flags": "gi",
+      "right": "Fo Guang Shan"
+    },
+    {
+      "context": "/\\b(monkey|mountain)\\b/i",
+      "wrong_pattern": "\\bshosh[ae]n\\b",
+      "wrong_flags": "gi",
+      "right": "Shoushan"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bmacacs\\b",
+      "wrong_flags": "gi",
+      "right": "macaques"
     }
   ]
 }

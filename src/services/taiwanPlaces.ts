@@ -372,6 +372,27 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: null, wrong: /\bsigin island\b/gi, right: 'Cijin Island' },
   // 蓮池潭 Lotus Pond 變體：Lotus Home（seg 38→「蓮花家」）——掛 temple/pagoda 語境
   { context: /\b(temple|pagoda)\b/i, wrong: /\blotus home\b/gi, right: 'Lotus Pond' },
+  // ── 12-14 高雄輪 8（f05AQHLtV0M，WorldFrame Expeditions TTS 配音，34 段全捕）──
+  // Kaohsiung 變體（第八部片，TTS 咬字）：Kaoshan（→「陶山」，seg 2/5/6/27/29）、Kao Sheng（seg 3→「高盛」）、
+  // Kaohsheng（seg 4→「高聲」）、Kaosheng（seg 5）、Kao Shun（seg 8→「高順」）、Kaoshen（seg 11→「卡松」）、
+  // Kaoshun（seg 13）、Kaoxhing/Kaoxhhing（seg 15/17→「高雄」譯對但拼錯）、Kaohcheng（seg 20→「高中」）、
+  // Kao Shang（seg 22→「高尚」）、Kaohsiang（seg 30→「高山」）、Kao Shu（seg 31→「高舒」）、
+  // Chaoshun（seg 32→「查加」）、Couchun（seg 33）——皆非英文組合免語境
+  { context: null, wrong: /\b(kaoshan|kao sheng|kaohsheng|kaosheng|kao shun|kaoshen|kaoshun|kaox?h+ing|kaohcheng|kao shang|kaohsiang|kao shu|chaoshun|couchun)\b/gi, right: 'Kaohsiung' },
+  // 打狗 British Consulate at Takao（舊名打狗）：Tacao（seg 8/9→「塔科」）——非英文詞免語境
+  { context: null, wrong: /\btacao\b/gi, right: 'Takao' },
+  // 旗津 Chi Jin 變體：Chi Jin Island（seg 11→「智金島」）、Qi Jin Lighthouse（seg 12→「齊金燈塔」）——
+  // 皆非英文組合免語境（正確官方拼法 Cijin）
+  { context: null, wrong: /\b(chi jin|qi jin)\b/gi, right: 'Cijin' },
+  // 瑞豐夜市變體：Reethang（seg 13→「雷迪桑夜市」）、Refang（seg 13→「煉油夜市」）——掛 night market 語境
+  { context: /\bnight market\b/i, wrong: /\b(reethang|refang)\b/gi, right: 'Ruifeng' },
+  // 佛光山 Fo Guang Shan 變體：Fog Guangshan／Fog Wang Shan（seg 22→「霧廣山」）——掛 buddha/museum 語境
+  { context: /\b(buddha|museum)\b/i, wrong: /\bfog (guang|wang) ?shan\b/gi, right: 'Fo Guang Shan' },
+  // 壽山 Shoushan 變體：Shoshan（seg 24「Monkey Mountain, Shoshan」→「汕頭山」）、Shoshen（seg 24→「申長」）——
+  // 掛 monkey/mountain 語境
+  { context: /\b(monkey|mountain)\b/i, wrong: /\bshosh[ae]n\b/gi, right: 'Shoushan' },
+  // 獼猴 macaque 變體：macacs（seg 25→「力學」）——非英文詞免語境
+  { context: null, wrong: /\bmacacs\b/gi, right: 'macaques' },
   // 花蓮空軍基地（seg 11）：Balian（→「花蓮」譯對但 Balian 是 Sophie 輪已收的錯聽變體，重複出現＝穩定錯聽）
   // 已收，免重複
 ]
