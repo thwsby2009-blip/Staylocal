@@ -687,6 +687,24 @@
       "wrong_pattern": "\\bmental box\\b",
       "wrong_flags": "gi",
       "right": "bento box"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bstingy tofu\\b",
+      "wrong_flags": "gi",
+      "right": "stinky tofu"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bstinky tackle\\b",
+      "wrong_flags": "gi",
+      "right": "stinky tofu"
+    },
+    {
+      "context": "/\\btaiwan\\b/i",
+      "wrong_pattern": "\\btwilight\\b",
+      "wrong_flags": "gi",
+      "right": "tofu pudding"
     }
   ],
   "places": [
@@ -1427,6 +1445,30 @@
       "wrong_pattern": "\\bcenaco park\\b",
       "wrong_flags": "gi",
       "right": "Qixingtan Park"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(cow song|kawson|ksung|kao song)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\b(ferry|island|off)\\b/i",
+      "wrong_pattern": "\\bsari\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bsigin island\\b",
+      "wrong_flags": "gi",
+      "right": "Cijin Island"
+    },
+    {
+      "context": "/\\b(temple|pagoda)\\b/i",
+      "wrong_pattern": "\\blotus home\\b",
+      "wrong_flags": "gi",
+      "right": "Lotus Pond"
     }
   ]
 }

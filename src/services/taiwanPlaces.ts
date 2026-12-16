@@ -363,6 +363,15 @@ export const PLACE_FIXES: PlaceFix[] = [
   // 七星潭 Chihsingtan／Pacific Ocean Park（seg 1 正確拼法存活）
   // 七星潭周邊：Cenaco Park（seg 47→「cenaco公園」）——非英文組合免語境
   { context: null, wrong: /\bcenaco park\b/gi, right: 'Qixingtan Park' },
+  // ── 12-14 高雄輪 7（g6tvCWNnLQM，Hannah Flitcroft First 3 Days，73 段全捕）──
+  // Kaohsiung 變體（第七部片）：Cow Song（seg 1→「牛歌」）、Kawson（seg 2）、Ksung（seg 73→「高歌」）、
+  // Kao Song（seg 73）——皆非英文組合免語境
+  { context: null, wrong: /\b(cow song|kawson|ksung|kao song)\b/gi, right: 'Kaohsiung' },
+  // 旗津 Cijin 變體：Sari（seg 21 「got off the Sari」→「薩利」——渡輪語境下的島名）
+  { context: /\b(ferry|island|off)\b/i, wrong: /\bsari\b/gi, right: 'Cijin' },
+  { context: null, wrong: /\bsigin island\b/gi, right: 'Cijin Island' },
+  // 蓮池潭 Lotus Pond 變體：Lotus Home（seg 38→「蓮花家」）——掛 temple/pagoda 語境
+  { context: /\b(temple|pagoda)\b/i, wrong: /\blotus home\b/gi, right: 'Lotus Pond' },
   // 花蓮空軍基地（seg 11）：Balian（→「花蓮」譯對但 Balian 是 Sophie 輪已收的錯聽變體，重複出現＝穩定錯聽）
   // 已收，免重複
 ]

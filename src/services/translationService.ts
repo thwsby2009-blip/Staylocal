@@ -396,6 +396,13 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: /\bbeer\b/i, wrong: /\bhilsner'?s and laughs\b/gi, right: 'pilsners and lagers' },
   // bento box（便當）錯聽 mental box（→「心理盒」）——mental box 非正常英文免語境
   { context: null, wrong: /\bmental box\b/gi, right: 'bento box' },
+  // ── 12-14 高雄輪 7（g6tvCWNnLQM，臭豆腐段 57-67 全錯聽）──
+  // stinky tofu（臭豆腐）系統性錯聽：stingy tofu（→「頑皮的豆腐」）、stinky tackle——非正常英文組合免語境
+  { context: null, wrong: /\bstingy tofu\b/gi, right: 'stinky tofu' },
+  { context: null, wrong: /\bstinky tackle\b/gi, right: 'stinky tofu' },
+  // tofu pudding（豆花）錯聽 Twilight（seg 14 「recommended to Twilight Taiwan」）——
+  // Twilight 是真實詞，掛 taiwan 語境
+  { context: /\btaiwan\b/i, wrong: /\btwilight\b/gi, right: 'tofu pudding' },
   ...PLACE_FIXES,
 ]
 
