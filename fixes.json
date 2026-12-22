@@ -1472,6 +1472,54 @@
     },
     {
       "context": null,
+      "wrong_pattern": "\\b(thainan|tinyan|titan|tiny anne|tang)\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": "/\\btaiwan\\b/i",
+      "wrong_pattern": "\\bchina\\b",
+      "wrong_flags": "gi",
+      "right": "Tainan"
+    },
+    {
+      "context": "/\\btree house\\b/i",
+      "wrong_pattern": "\\bantan\\b",
+      "wrong_flags": "gi",
+      "right": "Anping"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(yan ping|mamping)\\b",
+      "wrong_flags": "gi",
+      "right": "Anping"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(sikan|chian) tower\\b",
+      "wrong_flags": "gi",
+      "right": "Chihkan Tower"
+    },
+    {
+      "context": "/\\bstreet\\b/i",
+      "wrong_pattern": "\\bshannon street\\b",
+      "wrong_flags": "gi",
+      "right": "Shennong Street"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\btaijiang bay\\b",
+      "wrong_flags": "gi",
+      "right": "Taijiang Bay"
+    },
+    {
+      "context": "/\\b(gate|pray)\\b/i",
+      "wrong_pattern": "\\btory gate\\b",
+      "wrong_flags": "gi",
+      "right": "torii gate"
+    },
+    {
+      "context": null,
       "wrong_pattern": "\\b(kaoshan|kao sheng|kaohsheng|kaosheng|kao shun|kaoshen|kaoshun|kaox?h+ing|kaohcheng|kao shang|kaohsiang|kao shu|chaoshun|couchun)\\b",
       "wrong_flags": "gi",
       "right": "Kaohsiung"

@@ -372,6 +372,26 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: null, wrong: /\bsigin island\b/gi, right: 'Cijin Island' },
   // 蓮池潭 Lotus Pond 變體：Lotus Home（seg 38→「蓮花家」）——掛 temple/pagoda 語境
   { context: /\b(temple|pagoda)\b/i, wrong: /\blotus home\b/gi, right: 'Lotus Pond' },
+  // ── 12-14 台南輪 5（xXVBiBp-m1c，Mike and Ashley First Time Tainan，89 段全捕，來源語言正確重放）──
+  // Tainan 變體（第五部片，th 系統再 +3）：Thainan（seg 14「填土」）、Tinyan（seg 30/40「Tinyan最大市場」）、
+  // Titan（seg 18/48/64→「泰坦」）、Tiny Anne（seg 83→「小的安妮」）、Tang（seg 76→「唐時」）、
+  // China→中國（seg 2 「China is one of those places」＝Tainan 錯聽）——皆免語境或掛 taiwan
+  { context: null, wrong: /\b(thainan|tinyan|titan|tiny anne|tang)\b/gi, right: 'Tainan' },
+  { context: /\btaiwan\b/i, wrong: /\bchina\b/gi, right: 'Tainan' },
+  // Anping 變體：Antan Tree House（seg 21→「安踏樹屋」）、An Ping（seg 30 拆開）、
+  // Yan Ping fort（seg 30/45→「閻平堡壘」）、Mamping（seg 31 「Mamping used to be an island」）——
+  // Yan Ping/Mamping 非英文組合免語境；Antan 掛 tree house 語境
+  { context: /\btree house\b/i, wrong: /\bantan\b/gi, right: 'Anping' },
+  { context: null, wrong: /\b(yan ping|mamping)\b/gi, right: 'Anping' },
+  // 赤嵌樓 Chihkan Tower 變體：Sikan Tower（seg 76→「錫克塔塔」）、Chian Tower（seg 95→「Chian Tower」）——非英文組合
+  { context: null, wrong: /\b(sikan|chian) tower\b/gi, right: 'Chihkan Tower' },
+  // 神農街 Shennong Street 變體：Shannon Street（seg 85→「夏農街」，Shannon 是真實愛爾蘭姓氏，掛 street 語境）
+  { context: /\bstreet\b/i, wrong: /\bshannon street\b/gi, right: 'Shennong Street' },
+  // 太疆灣 Taijiang Bay（seg 31「Taijiang Bay」）：已收 Taijiang Harbor，Bay 為同族——非英文組合免語境
+  { context: null, wrong: /\btaijiang bay\b/gi, right: 'Taijiang Bay' },
+  // 安平古堡 Fort Zeelandia 變體：Zeelandia→「撒利達亞州」（seg 31）——Zeelandia 拼對 ML Kit 譯「澤蘭迪亞」不修
+  // 鳥居 torii gate：Tory gate（seg 63→「Tory Gate」，Tory 是真實英國政黨名，掛 gate/pray 語境）
+  { context: /\b(gate|pray)\b/i, wrong: /\btory gate\b/gi, right: 'torii gate' },
   // ── 12-14 高雄輪 8（f05AQHLtV0M，WorldFrame Expeditions TTS 配音，34 段全捕）──
   // Kaohsiung 變體（第八部片，TTS 咬字）：Kaoshan（→「陶山」，seg 2/5/6/27/29）、Kao Sheng（seg 3→「高盛」）、
   // Kaohsheng（seg 4→「高聲」）、Kaosheng（seg 5）、Kao Shun（seg 8→「高順」）、Kaoshen（seg 11→「卡松」）、
