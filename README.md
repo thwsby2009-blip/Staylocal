@@ -158,6 +158,16 @@ grep uses-permission android/app/src/main/AndroidManifest.xml
 
 `INTERNET` 權限**只用於**上表的下載行為；飛航模式下所有辨識與翻譯照常運作（README 截圖即為飛航模式實測）。
 
+**每次 push 前的自動關卡 / Automated release gate**：上面的查核已寫成機器檢查 `scripts/repo_verify.py`——**fail-closed** 設計（檢查不過或腳本本身出錯＝一律擋下，exit 1）：①危險檔名（.env／金鑰／憑證／DB 檔）②檔案白名單（基準之外的新增檔必須符合目錄型態規則）③內容 regex 掃描（金鑰格式：Google/OpenAI/GitHub/Slack/Discord/Supabase/JWT/私鑰；個資：email／手機／身分證字號）。另有深度審計掃描全部 git 歷史物件，抓「檔案已刪但仍留在歷史」的洩漏：
+
+```bash
+python3 scripts/repo_verify.py            # 一般檢查（本機 pre-push hook 會自動跑）
+python3 scripts/repo_verify.py --history  # 深度審計：掃描所有歷史 commit 物件
+python3 scripts/repo_verify.py --update-baseline  # 合法新增檔案後重收白名單基準
+```
+
+> fork 後建議保留這道關卡：改跑 `--update-baseline` 建立你自己的檔案基準即可，regex 誤判可在 `scripts/verify_baseline.json` 的 `allow` 陣列加豁免（需附 hash 與理由）。
+
 ## 技術棧 / Tech Stack
 
 - [Capacitor](https://capacitorjs.com/) 8 + React + TypeScript + Vite
