@@ -258,6 +258,8 @@ const PHRASE_FIXES: PhraseFix[] = [
   // ── 12-14 高雄輪 9（VmKZV0xQz1s，譯文層）──
   { en: 'spring and autumn pavilions', bad: ['春秋的涼亭'], good: '春秋閣' }, // seg 36 Spring and Autumn Pavilions→「春秋的涼亭」（ASR 聽對 ML Kit 直譯）
   { en: 'guanyin', bad: ['關吟'], good: '觀音' }, // seg 36 Guan Yin→「關吟，菩薩的同情」
+  // ── 12-14 日文輪 2（r0AVDzWdHjQ）──
+  { en: '東方美人', bad: ['東方美女'], good: '東方美人茶' }, // seg 63 東方美人（茶）→「東方美女」——en 綁日文來源「東方美人女」也命中
   // ── 12-14 高雄輪 5（fUkV29rGvmE，log 驗收譯文層）──
   { en: 'holafly', bad: ['橄欖'], good: 'Holafly（eSIM）' }, // 來源層已修 Olifly→Holafly，ML Kit 仍當 olive 譯「橄欖」；en 綁定擋真 olive 誤傷
   { en: 'chicken fat plants', bad: ['雞肉脂肪植物'], good: '雞肉飯糰' }, // chicken fan tuan（飯糰）錯聽 fat plants
@@ -401,6 +403,15 @@ const SOURCE_FIXES: SourceFix[] = [
   { context: null, wrong: /\bmental box\b/gi, right: 'bento box' },
   // 高雄輪 9（VmKZV0xQz1s seg 38）：perfect French toast 錯聽 perfect crunch tooth→「完美的咬傷牙齒」——非正常英文組合免語境
   { context: null, wrong: /\bcrunch tooth\b/gi, right: 'French toast' },
+  // ── 12-14 日文基準輪 2（r0AVDzWdHjQ，ねむ清晰旁白型）——日文定調已知限制（兩支片 ASR 皆重度碎，英文變體策略無法平移），
+  // 僅收語音學上必然復現的語言無關小修：
+  // 道教(どうきょう)被聽成東京(とうきょう)——掛宗教語境（seg 84「佛教和東京等眾神」）
+  { context: /(仏教|神様|お寺|祀)/, wrong: /東京/g, right: '道教' },
+  // 十分被聽成住分（seg 38「住分エリア」）——非日文常規詞免語境
+  { context: null, wrong: /住分/g, right: '十分' },
+  // 九份/十分日文近音（きゅう/じゅうふん）皆被聽成 9 分→ML Kit 譯「9分鐘」（seg 1/57/69/70 四現）——
+  // 掛台灣語境門檻擋正當的「等9分鐘」；沒掛到的段維持原樣無退化
+  { context: /(台湾|臺灣|雨|老街|雰囲気|海)/, wrong: /\b9 ?分\b/g, right: '九份' },
   // ── 12-14 高雄輪 7（g6tvCWNnLQM，臭豆腐段 57-67 全錯聽）──
   // stinky tofu（臭豆腐）系統性錯聽：stingy tofu（→「頑皮的豆腐」）、stinky tackle——非正常英文組合免語境
   { context: null, wrong: /\bstingy tofu\b/gi, right: 'stinky tofu' },

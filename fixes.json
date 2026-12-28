@@ -439,6 +439,13 @@
       "good": "觀音"
     },
     {
+      "en": "東方美人",
+      "bad": [
+        "東方美女"
+      ],
+      "good": "東方美人茶"
+    },
+    {
       "en": "holafly",
       "bad": [
         "橄欖"
@@ -709,6 +716,24 @@
       "wrong_pattern": "\\bcrunch tooth\\b",
       "wrong_flags": "gi",
       "right": "French toast"
+    },
+    {
+      "context": "/(仏教|神様|お寺|祀)/",
+      "wrong_pattern": "東京",
+      "wrong_flags": "g",
+      "right": "道教"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "住分",
+      "wrong_flags": "g",
+      "right": "十分"
+    },
+    {
+      "context": "/(台湾|臺灣|雨|老街|雰囲気|海)/",
+      "wrong_pattern": "\\b9 ?分\\b",
+      "wrong_flags": "g",
+      "right": "九份"
     },
     {
       "context": null,
