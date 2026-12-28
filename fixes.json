@@ -706,6 +706,12 @@
     },
     {
       "context": null,
+      "wrong_pattern": "\\bcrunch tooth\\b",
+      "wrong_flags": "gi",
+      "right": "French toast"
+    },
+    {
+      "context": null,
       "wrong_pattern": "\\bstingy tofu\\b",
       "wrong_flags": "gi",
       "right": "stinky tofu"
