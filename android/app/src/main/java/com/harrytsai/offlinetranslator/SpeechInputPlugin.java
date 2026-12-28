@@ -1176,7 +1176,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private Runnable systemTimeout;
     private static final String TAG = "SpeechInputPlugin";
     private static final int SYSTEM_QUEUE_MAX = 4;
-    private static final int SYSTEM_WINDOW_SECONDS = 12;
+    private static final int SYSTEM_WINDOW_SECONDS = 6;
     private static final class SysSeg {
         final float[] samples;
         final long t0;
@@ -2022,9 +2022,19 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemRetried = false;
         systemEmittedSegments = false;
         try {
+            // Apply one gain to the whole window to preserve speech dynamics.
+            double rms = rmsOf(seg.samples);
+            float peak = 0f;
+            for (float sample : seg.samples) peak = Math.max(peak, Math.abs(sample));
+            float gain = rms > 0.00001
+                    ? (float) Math.min(50.0, 0.045 / rms) : 1f;
+            if (peak > 0f) gain = Math.min(gain, 0.90f / peak);
+            android.util.Log.i(TAG, String.format(java.util.Locale.US,
+                    "system input samples=%d rms=%.6f peak=%.4f gain=%.2f",
+                    seg.samples.length, rms, peak, gain));
             byte[] pcm = new byte[seg.samples.length * 2];
             for (int i = 0; i < seg.samples.length; i++) {
-                int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i])) * 32767f);
+                int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i] * gain)) * 32767f);
                 pcm[2 * i] = (byte) v;
                 pcm[2 * i + 1] = (byte) (v >> 8);
             }
@@ -2068,9 +2078,12 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                     if (!currentSystemAttempt(generation, attempt)) return;
                     String t = firstMatch(results);
                     android.util.Log.i(TAG, "system segment result attempt=" + attempt);
-                    if (t != null && !t.trim().isEmpty() && !looksDegenerate(t)) {
+                    if (isUsableSystemText(t)) {
                         systemEmittedSegments = true;
+                        android.util.Log.i(TAG, "system accepted segment chars=" + t.trim().length());
                         emitSystemWindowText(t.trim());
+                    } else {
+                        android.util.Log.i(TAG, "system rejected segment chars=" + (t == null ? 0 : t.trim().length()));
                     }
                     systemBestPartial = "";
                 }
@@ -2144,9 +2157,9 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         if (generation != systemGeneration || !systemLivePending) return;
         systemLivePending = false;
         String t = text == null ? "" : text.trim();
-        if (!t.isEmpty() && !looksDegenerate(t)) {
+        if (isUsableSystemText(t)) {
             emitSystemWindowText(t);
-        } else {
+        } else if (!systemEmittedSegments) {
             android.util.Log.i(TAG, "system window empty: " + reason);
             if ((reason.startsWith("error") || reason.equals("timeout")) && systemSegFile != null
                     && systemFailedKeep < 10) {
@@ -2159,6 +2172,14 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemSegFile = null;
         systemNextAt = android.os.SystemClock.uptimeMillis() + 150;
         systemMain.postDelayed(() -> dispatchNextSystemSegment(generation), 150);
+    }
+
+    private static boolean isUsableSystemText(String text) {
+        if (text == null || text.trim().isEmpty()) return false;
+        String t = text.trim();
+        if (t.codePointCount(0, t.length()) == 1)
+            return Character.isLetterOrDigit(t.codePointAt(0));
+        return !looksDegenerate(t);
     }
 
     private void emitSystemWindowText(String text) {
