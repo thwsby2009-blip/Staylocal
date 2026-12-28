@@ -1236,6 +1236,15 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private final java.util.ArrayDeque<SysSeg> systemQueue = new java.util.ArrayDeque<>();
     private int systemQueueDropped = 0;                  // 隊滿丟棄累計（診斷用）
 
+    // ── RAW 音訊直餵（2026-12-14 第三版）──
+    // hani 片實測：VAD 切句正常、引擎卻大量回「無語音」（16-25 秒空窗×15+）——
+    // 跟一直好用的批次聽寫路徑只差一個：批次餵 RAW、live 餵 AGC 150 倍幫浦訊號。
+    // Google 引擎為原始麥克風設計（內建 AGC），過度加工反而妨害其語音偵測。
+    // 作法：VAD 照吃 AGC 訊號（切句需要增益），但佇列改送「同位置的 RAW 樣本」。
+    private final java.util.ArrayDeque<float[]> systemRawFrames = new java.util.ArrayDeque<>();
+    private int systemRawFramesLen = 0;
+    private int systemFailedKeep = 0;                    // 失敗段 WAV 留檔計數（驗屍用，最多 10 個）
+
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
     }
@@ -1724,6 +1733,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             liveUseWhisper = useWhisper;
             liveUseParakeet = useParakeet;
             systemQueue.clear();
+            systemRawFrames.clear();
+            systemRawFramesLen = 0;
             systemDispatching = false;
             systemLivePending = false;
         } catch (Exception e) {
@@ -1907,6 +1918,15 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 if (n <= 0) continue;
                 for (int i = 0; i < n; i++) fbuf[i] = buf[i] / 32768.0f;
                 float[] raw = (n == frame) ? fbuf : java.util.Arrays.copyOf(fbuf, n);
+                if (liveUseSystem) {
+                    // 系統模式：RAW 幀另存（送 Google 用）；上限 30 秒夠 8s 段＋餘裕
+                    systemRawFrames.add(java.util.Arrays.copyOf(raw, raw.length));
+                    systemRawFramesLen += raw.length;
+                    while (systemRawFramesLen > SAMPLE_RATE * 30 && !systemRawFrames.isEmpty()) {
+                        float[] head = systemRawFrames.poll();
+                        systemRawFramesLen -= head.length;
+                    }
+                }
                 liveVad.acceptWaveform(applyAgc(raw));   // 先增益再餵 VAD
                 drainLiveSegments();
             }
@@ -1946,7 +1966,9 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             if (samples.length < SAMPLE_RATE / 4) continue;                   // <0.25s 丟棄
             long t0 = System.currentTimeMillis();
             if (liveUseSystem) {
-                recognizeSegmentWithSystem(samples, t0);
+                // 送 Google 的是「同位置的 RAW 樣本」（VAD 佇列 FIFO，尾端 L 樣本即本段）
+                float[] rawSeg = pullSystemRaw(samples.length);
+                recognizeSegmentWithSystem(rawSeg != null ? rawSeg : samples, t0);
                 continue;
             }
             String text = "";
@@ -1988,6 +2010,26 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     }
 
     // ── 系統辨識器逐句轉寫（ja/ko 即時模式）──
+
+    /** 從 RAW 幀佇列取 L 樣本（與 VAD 段同位置）；不足時回 null（退回 AGC 訊號） */
+    private float[] pullSystemRaw(int length) {
+        if (systemRawFramesLen < length) return null;
+        float[] out = new float[length];
+        int got = 0;
+        while (got < length && !systemRawFrames.isEmpty()) {
+            float[] head = systemRawFrames.poll();
+            int take = Math.min(head.length, length - got);
+            System.arraycopy(head, 0, out, got, take);
+            if (take < head.length) {
+                // 段尾跨幀：把剩餘部分塞回佇列頭
+                float[] rest = java.util.Arrays.copyOfRange(head, take, head.length);
+                systemRawFrames.addFirst(rest);
+            }
+            systemRawFramesLen -= take;
+            got += take;
+        }
+        return got == length ? out : null;
+    }
 
     /** VAD 切出的一句 → 排進佇列（隊滿才丟）→ 嘗試派發 */
     private void recognizeSegmentWithSystem(float[] samples, long t0) {
@@ -2104,6 +2146,16 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             notifyListeners("liveSegment", p);
         } else {
             android.util.Log.i(TAG, "system segment empty (" + reason + ")");
+            // 失敗段留檔驗屍（最多 10 個）：確認是「真沒人講話」還是「引擎該聽沒聽」
+            if ((reason.startsWith("error") || reason.equals("timeout")) && systemSegFile != null
+                    && systemFailedKeep < 10) {
+                systemFailedKeep++;
+                File keep = new File(getContext().getCacheDir(), "failed_seg_" + systemFailedKeep + ".wav");
+                try {
+                    if (systemSegFile.renameTo(keep)) systemSegFile = null;
+                } catch (Exception ignored) {
+                }
+            }
         }
         cleanupSystemRecognizer();
         // 150ms 後派發下一句：讓舊 recognizer 完全收掉（避免 ENGINE_BUSY）、句子間留縫
@@ -2144,6 +2196,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         releaseParakeet();
         cleanupSystemRecognizer();
         systemQueue.clear();
+        systemRawFrames.clear();
+        systemRawFramesLen = 0;
         systemDispatching = false;
         systemLivePending = false;
         recording = false;
