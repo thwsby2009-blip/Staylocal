@@ -2033,27 +2033,40 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     /** VAD 切出的一句 → 排進佇列（隊滿才丟）→ 嘗試派發 */
     private void recognizeSegmentWithSystem(float[] samples, long t0) {
-        if (systemQueue.size() >= SYSTEM_QUEUE_MAX) {
-            systemQueueDropped++;
-            android.util.Log.w(TAG, "system queue full, dropped (total " + systemQueueDropped + ")");
-            return;
+        SysSeg seg = new SysSeg(samples, t0);
+        boolean added;
+        synchronized (systemQueue) {
+            if (systemQueue.size() >= SYSTEM_QUEUE_MAX) {
+                systemQueueDropped++;
+                android.util.Log.w(TAG, "system queue full, dropped (total " + systemQueueDropped + ")");
+                return;
+            }
+            systemQueue.add(seg);
+            added = true;
         }
-        systemQueue.add(new SysSeg(samples, t0));
-        dispatchNextSystemSegment();
+        if (added) dispatchNextSystemSegment();
     }
 
     /** 從佇列取一句寫 WAV 交系統辨識器（EXTRA_AUDIO_SOURCE）；忙線中就不動，等 finish 再叫 */
     private void dispatchNextSystemSegment() {
         if (systemLivePending || systemDispatching) return;
-        final SysSeg seg = systemQueue.poll();
+        final SysSeg seg;
+        synchronized (systemQueue) {
+            seg = systemQueue.poll();
+        }
         if (seg == null) return;
         systemDispatching = true;
         try {
-            byte[] pcm = new byte[seg.samples.length * 2];
+            // 前後補 0.4s 靜音：Google 引擎需要前置靜音做偵測校準（批次 12s 段天然含靜音所以正常，
+            // VAD 段起音就在樣本 0 → 間歇性 error 7）
+            final int pad = SAMPLE_RATE * 2 / 5;
+            byte[] pcm = new byte[(seg.samples.length + pad * 2) * 2];
+            for (int i = 0; i < pad; i++) pcm[2 * i + 1] = 0; // 前置靜音（其餘位元組本來就是 0）
             for (int i = 0; i < seg.samples.length; i++) {
                 int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i])) * 32767f);
-                pcm[2 * i] = (byte) v;
-                pcm[2 * i + 1] = (byte) (v >> 8);
+                int o = (pad + i) * 2;
+                pcm[o] = (byte) v;
+                pcm[o + 1] = (byte) (v >> 8);
             }
             final File segFile = new File(getContext().getCacheDir(), "live_seg.wav");
             FileOutputStream fos = new FileOutputStream(segFile);
