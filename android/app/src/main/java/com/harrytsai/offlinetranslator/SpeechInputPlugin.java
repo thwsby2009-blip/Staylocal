@@ -1245,6 +1245,14 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private int systemRawFramesLen = 0;
     private int systemFailedKeep = 0;                    // 失敗段 WAV 留檔計數（驗屍用，最多 10 個）
 
+    // ── 第四版：固定 12s 窗（2026-12-14）──
+    // VAD 逐句餵在多輪修復後仍不穩定（error 7 間歇退貨→疑似高頻 create/destroy 打掛辨識服務→主執行緒凍結），
+    // 改用批次聽寫的「已驗證節奏」：每 12 秒一窗、RAW、單 recognizer 依序循環——
+    // 那條路徑被長錄音長期使用從未凍結。代價：字幕延遲 ~12s、句界不如 VAD 精準。
+    private static final int SYSTEM_WINDOW_SECONDS = 12;
+    private final java.util.ArrayList<float[]> systemWindowBuf = new java.util.ArrayList<>();
+    private int systemWindowLen = 0;
+
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
     }
@@ -1735,6 +1743,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             systemQueue.clear();
             systemRawFrames.clear();
             systemRawFramesLen = 0;
+            systemWindowBuf.clear();
+            systemWindowLen = 0;
             systemDispatching = false;
             systemLivePending = false;
         } catch (Exception e) {
@@ -1919,13 +1929,24 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 for (int i = 0; i < n; i++) fbuf[i] = buf[i] / 32768.0f;
                 float[] raw = (n == frame) ? fbuf : java.util.Arrays.copyOf(fbuf, n);
                 if (liveUseSystem) {
-                    // 系統模式：RAW 幀另存（送 Google 用）；上限 30 秒夠 8s 段＋餘裕
-                    systemRawFrames.add(java.util.Arrays.copyOf(raw, raw.length));
-                    systemRawFramesLen += raw.length;
-                    while (systemRawFramesLen > SAMPLE_RATE * 30 && !systemRawFrames.isEmpty()) {
-                        float[] head = systemRawFrames.poll();
-                        systemRawFramesLen -= head.length;
+                    // 系統模式（第四版）：累積 RAW，滿 12s 包一窗派發——批次聽寫的已驗證節奏。
+                    // VAD 照樣餵 AGC（其他引擎路徑共用），但系統分支不再從 VAD 拿句子
+                    systemWindowBuf.add(java.util.Arrays.copyOf(raw, raw.length));
+                    systemWindowLen += raw.length;
+                    if (systemWindowLen >= SAMPLE_RATE * SYSTEM_WINDOW_SECONDS) {
+                        float[] win = new float[systemWindowLen];
+                        int w = 0;
+                        for (float[] fr : systemWindowBuf) {
+                            System.arraycopy(fr, 0, win, w, fr.length);
+                            w += fr.length;
+                        }
+                        systemWindowBuf.clear();
+                        systemWindowLen = 0;
+                        recognizeSegmentWithSystem(win, System.currentTimeMillis());
                     }
+                    liveVad.acceptWaveform(applyAgc(raw));   // VAD 照餵（不取段）
+                    drainLiveSegments();
+                    continue;
                 }
                 liveVad.acceptWaveform(applyAgc(raw));   // 先增益再餵 VAD
                 drainLiveSegments();
@@ -1941,6 +1962,18 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             if (liveVad != null) {
                 liveVad.flush();
                 drainLiveSegments();
+            }
+            // 系統模式：把最後不足 12s 的尾巴包成窗送出
+            if (liveUseSystem && systemWindowLen > SAMPLE_RATE / 4) {
+                float[] win = new float[systemWindowLen];
+                int w = 0;
+                for (float[] fr : systemWindowBuf) {
+                    System.arraycopy(fr, 0, win, w, fr.length);
+                    w += fr.length;
+                }
+                systemWindowBuf.clear();
+                systemWindowLen = 0;
+                recognizeSegmentWithSystem(win, System.currentTimeMillis());
             }
         } catch (Exception ignored) {
         }
@@ -1966,10 +1999,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             if (samples.length < SAMPLE_RATE / 4) continue;                   // <0.25s 丟棄
             long t0 = System.currentTimeMillis();
             if (liveUseSystem) {
-                // 送 Google 的是「同位置的 RAW 樣本」（VAD 佇列 FIFO，尾端 L 樣本即本段）
-                float[] rawSeg = pullSystemRaw(samples.length);
-                recognizeSegmentWithSystem(rawSeg != null ? rawSeg : samples, t0);
-                continue;
+                continue; // 第四版：系統模式不走 VAD 逐句（12s 窗在 liveLoop 直派）
             }
             String text = "";
             final OfflineRecognizer rec = liveUseParakeet ? parakeetRecognizer
@@ -2011,26 +2041,6 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     // ── 系統辨識器逐句轉寫（ja/ko 即時模式）──
 
-    /** 從 RAW 幀佇列取 L 樣本（與 VAD 段同位置）；不足時回 null（退回 AGC 訊號） */
-    private float[] pullSystemRaw(int length) {
-        if (systemRawFramesLen < length) return null;
-        float[] out = new float[length];
-        int got = 0;
-        while (got < length && !systemRawFrames.isEmpty()) {
-            float[] head = systemRawFrames.poll();
-            int take = Math.min(head.length, length - got);
-            System.arraycopy(head, 0, out, got, take);
-            if (take < head.length) {
-                // 段尾跨幀：把剩餘部分塞回佇列頭
-                float[] rest = java.util.Arrays.copyOfRange(head, take, head.length);
-                systemRawFrames.addFirst(rest);
-            }
-            systemRawFramesLen -= take;
-            got += take;
-        }
-        return got == length ? out : null;
-    }
-
     /** VAD 切出的一句 → 排進佇列（隊滿才丟）→ 嘗試派發 */
     private void recognizeSegmentWithSystem(float[] samples, long t0) {
         SysSeg seg = new SysSeg(samples, t0);
@@ -2057,16 +2067,12 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         if (seg == null) return;
         systemDispatching = true;
         try {
-            // 前後補 0.4s 靜音：Google 引擎需要前置靜音做偵測校準（批次 12s 段天然含靜音所以正常，
-            // VAD 段起音就在樣本 0 → 間歇性 error 7）
-            final int pad = SAMPLE_RATE * 2 / 5;
-            byte[] pcm = new byte[(seg.samples.length + pad * 2) * 2];
-            for (int i = 0; i < pad; i++) pcm[2 * i + 1] = 0; // 前置靜音（其餘位元組本來就是 0）
+            // 12s 窗是連續 RAW（天然含靜音與句界），同批次聽寫路徑，不需人工 padding
+            byte[] pcm = new byte[seg.samples.length * 2];
             for (int i = 0; i < seg.samples.length; i++) {
                 int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i])) * 32767f);
-                int o = (pad + i) * 2;
-                pcm[o] = (byte) v;
-                pcm[o + 1] = (byte) (v >> 8);
+                pcm[2 * i] = (byte) v;
+                pcm[2 * i + 1] = (byte) (v >> 8);
             }
             final File segFile = new File(getContext().getCacheDir(), "live_seg.wav");
             FileOutputStream fos = new FileOutputStream(segFile);
@@ -2211,6 +2217,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemQueue.clear();
         systemRawFrames.clear();
         systemRawFramesLen = 0;
+        systemWindowBuf.clear();
+        systemWindowLen = 0;
         systemDispatching = false;
         systemLivePending = false;
         recording = false;
