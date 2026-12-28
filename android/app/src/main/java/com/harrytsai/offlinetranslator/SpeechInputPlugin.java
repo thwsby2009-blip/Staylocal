@@ -1183,11 +1183,30 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private android.os.Handler systemTimeout;
     private volatile boolean liveUseSystem = false;      // 本輪即時翻譯走系統辨識器
     private volatile String liveSystemLocale = "ja-JP";  // 系統辨識器語言 locale
-    private volatile boolean systemBusy = false;         // 上一句還在辨識中（未回結果）
     private volatile boolean systemLivePending = false;  // 系統辨識器正在處理某一句
+    private volatile boolean systemDispatching = false;  // 派發流程進行中（防重入）
     private String systemBestPartial = "";               // 本句最長 partial（final 常空）
     private long systemT0 = 0;
     private int systemSamplesLen = 0;
+
+    // ── 逐句佇列（2026-12-14 第二版）──
+    // 首版「上一句未回就丟棄本句」實測 86 句送出、53 句被丟（38% 憑空消失）——
+    // 系統辨識器每句要 1-7 秒，VAD 最快 1.2 秒切一句，丟棄率不可接受。
+    // 改為 FIFO 排隊：VAD 切句照常進佇列，辨識器忙時等待，finish 後 150ms 接著派發。
+    // 上限 4 句（約 30 秒音訊）：隊滿才丟（真實擁塞），停止後佇列照樣排完不漏內容。
+    private static final int SYSTEM_QUEUE_MAX = 4;
+
+    private static final class SysSeg {
+        final float[] samples;
+        final long t0;
+        SysSeg(float[] samples, long t0) {
+            this.samples = samples;
+            this.t0 = t0;
+        }
+    }
+
+    private final java.util.ArrayDeque<SysSeg> systemQueue = new java.util.ArrayDeque<>();
+    private int systemQueueDropped = 0;                  // 隊滿丟棄累計（診斷用）
 
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
@@ -1676,7 +1695,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             }
             liveUseWhisper = useWhisper;
             liveUseParakeet = useParakeet;
-            systemBusy = false;
+            systemQueue.clear();
+            systemDispatching = false;
             systemLivePending = false;
         } catch (Exception e) {
             call.reject("語音模型載入失敗：" + e.getMessage());
@@ -1941,17 +1961,27 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     // ── 系統辨識器逐句轉寫（ja/ko 即時模式）──
 
-    /** 把 VAD 切出的一句寫成 WAV，交系統辨識器（EXTRA_AUDIO_SOURCE）轉文字 */
+    /** VAD 切出的一句 → 排進佇列（隊滿才丟）→ 嘗試派發 */
     private void recognizeSegmentWithSystem(float[] samples, long t0) {
-        if (systemBusy) {
-            // 上一句還沒回（系統辨識偶爾較慢）→ 丟棄本句避免疊字；寧缺勿濫
-            android.util.Log.w(TAG, "system segment dropped (previous still pending)");
+        if (systemQueue.size() >= SYSTEM_QUEUE_MAX) {
+            systemQueueDropped++;
+            android.util.Log.w(TAG, "system queue full, dropped (total " + systemQueueDropped + ")");
             return;
         }
+        systemQueue.add(new SysSeg(samples, t0));
+        dispatchNextSystemSegment();
+    }
+
+    /** 從佇列取一句寫 WAV 交系統辨識器（EXTRA_AUDIO_SOURCE）；忙線中就不動，等 finish 再叫 */
+    private void dispatchNextSystemSegment() {
+        if (systemLivePending || systemDispatching) return;
+        final SysSeg seg = systemQueue.poll();
+        if (seg == null) return;
+        systemDispatching = true;
         try {
-            byte[] pcm = new byte[samples.length * 2];
-            for (int i = 0; i < samples.length; i++) {
-                int v = Math.round(Math.max(-1f, Math.min(1f, samples[i])) * 32767f);
+            byte[] pcm = new byte[seg.samples.length * 2];
+            for (int i = 0; i < seg.samples.length; i++) {
+                int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i])) * 32767f);
                 pcm[2 * i] = (byte) v;
                 pcm[2 * i + 1] = (byte) (v >> 8);
             }
@@ -1965,16 +1995,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                     ParcelFileDescriptor.open(segFile, ParcelFileDescriptor.MODE_READ_ONLY);
             final Activity activity = getActivity();
             if (activity == null) {
-                systemBusy = false;
+                systemDispatching = false;
                 pfd.close();
-                return;
+                return; // Activity 沒了：不再派發（queue 會在 destroy 清掉）
             }
-            systemBusy = true;
-            systemBestPartial = "";
-            systemT0 = t0;
-            systemSamplesLen = samples.length;
-            final long t00 = t0;
-            final int segLen = samples.length;
             activity.runOnUiThread(() -> {
                 try {
                     cleanupSystemRecognizer();
@@ -1984,7 +2008,11 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                     systemRecognizer.setRecognitionListener(SpeechInputPlugin.this);
                     systemPfd = pfd;
                     systemSegFile = segFile;
+                    systemBestPartial = "";
+                    systemT0 = seg.t0;
+                    systemSamplesLen = seg.samples.length;
                     systemLivePending = true;
+                    systemDispatching = false;
                     Intent it = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                     it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -2008,13 +2036,19 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 } catch (Exception e) {
                     android.util.Log.w(TAG, "system segment start failed: " + e);
                     systemLivePending = false;
-                    systemBusy = false;
+                    systemDispatching = false;
                     try { pfd.close(); } catch (Exception ignored) { }
+                    // 200ms 後試下一句（本句已消耗，佇列有限必收斂）
+                    new android.os.Handler(android.os.Looper.getMainLooper())
+                            .postDelayed(this::dispatchNextSystemSegment, 200);
                 }
             });
         } catch (Exception e) {
             android.util.Log.w(TAG, "system segment write failed: " + e);
-            systemBusy = false;
+            systemDispatching = false;
+            // 200ms 後試下一句（本句已消耗，佇列有限必收斂）
+            new android.os.Handler(android.os.Looper.getMainLooper())
+                    .postDelayed(this::dispatchNextSystemSegment, 200);
         }
     }
 
@@ -2041,8 +2075,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         } else {
             android.util.Log.i(TAG, "system segment empty (" + reason + ")");
         }
-        systemBusy = false;
         cleanupSystemRecognizer();
+        // 150ms 後派發下一句：讓舊 recognizer 完全收掉（避免 ENGINE_BUSY）、句子間留縫
+        new android.os.Handler(android.os.Looper.getMainLooper())
+                .postDelayed(this::dispatchNextSystemSegment, 150);
     }
 
     private void cleanupSystemRecognizer() {
@@ -2076,7 +2112,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         releaseWhisper();
         releaseParakeet();
         cleanupSystemRecognizer();
-        systemBusy = false;
+        systemQueue.clear();
+        systemDispatching = false;
         systemLivePending = false;
         recording = false;
         try {
