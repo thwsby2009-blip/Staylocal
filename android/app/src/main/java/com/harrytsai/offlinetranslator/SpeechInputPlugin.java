@@ -1049,14 +1049,6 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onPartialResults(Bundle partialResults) {
-        if (systemLivePending) {
-            // 即時模式（ja/ko）：partial 是同句的持續修訂 → 只留最長一份
-            String t = firstMatch(partialResults);
-            if (t != null && t.trim().length() > systemBestPartial.length()) {
-                systemBestPartial = t.trim();
-            }
-            return;
-        }
         String text = firstMatch(partialResults);
         if (transcribing) {
             // 轉檔模式：partial 是同一份逐字稿的修訂版 → 只取最長的一份
@@ -1073,14 +1065,6 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onResults(Bundle results) {
-        if (systemLivePending) {
-            String t = firstMatch(results);
-            if (t != null && t.trim().length() > systemBestPartial.length()) {
-                systemBestPartial = t.trim();
-            }
-            finishSystemSegment(systemBestPartial, "engine-end");
-            return;
-        }
         String text = firstMatch(results);
         if (transcribing) {
             // final 常為空（音檔模式）→ 用本段最長的 partial，收下後換下一段
@@ -1096,38 +1080,6 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onError(int error) {
-        if (systemLivePending) {
-            // error 7（SPEECH_TIMEOUT）/6（NO_MATCH）＝引擎內部偵測不到語音——
-            // 低音量＋BGM 段落常間歇性發生，同段立即重餵一次往往就過（2026-12-14 實測 25% 被退）
-            if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-                    || error == SpeechRecognizer.ERROR_NO_MATCH)
-                    && !systemRetried && systemRecognizer != null && systemIntent != null
-                    && systemSegFile != null) {
-                // 重試必須重新開檔：EXTRA_AUDIO_SOURCE 的 PFD 第一次辨識已被讀到 EOF，
-                // 重用舊 intent＝讀空檔＝100ms 內秒退 error 7（2026-12-14 實測 20 次重試只救回 3 句的根因）
-                systemRetried = true;
-                android.util.Log.w(TAG, "system segment retry (error " + error + ")");
-                try {
-                    if (systemPfd != null) {
-                        try { systemPfd.close(); } catch (Exception ignored) { }
-                    }
-                    systemPfd = ParcelFileDescriptor.open(systemSegFile,
-                            ParcelFileDescriptor.MODE_READ_ONLY);
-                    systemIntent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, systemPfd);
-                    systemBestPartial = "";
-                    systemRecognizer.startListening(systemIntent);
-                    return;
-                } catch (Exception e) {
-                    android.util.Log.w(TAG, "system segment retry failed: " + e);
-                    finishSystemSegment(systemBestPartial, "retry-error");
-                    return;
-                }
-            }
-            // 其他錯誤或重試仍失敗：本句放棄，不中斷整輪
-            android.util.Log.w(TAG, "system segment onError " + error);
-            finishSystemSegment(systemBestPartial, "error-" + error);
-            return;
-        }
         String[] rm = describeError(error);
         if (transcribing) {
             // 本段失敗：收下已有文字、繼續下一段；最後一段才決定成功或失敗
@@ -1202,54 +1154,40 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     // SenseVoice 對旅遊 vlog 收音重度碎 6-7 成（兩型片實證）→ ja/ko 逐句改走系統辨識器：
     // VAD 切句不變，每句音訊寫成 WAV 用 EXTRA_AUDIO_SOURCE 餵引擎（批次聽寫已驗證此路徑）。
     // 端側天生離線、免模型下載、免 API key。
-    private static final String TAG = "SpeechInputPlugin";
     private SpeechRecognizer systemRecognizer;
     private ParcelFileDescriptor systemPfd;
     private File systemSegFile;
-    private android.os.Handler systemTimeout;
-    private volatile boolean liveUseSystem = false;      // 本輪即時翻譯走系統辨識器
-    private volatile String liveSystemLocale = "ja-JP";  // 系統辨識器語言 locale
-    private volatile boolean systemLivePending = false;  // 系統辨識器正在處理某一句
-    private volatile boolean systemDispatching = false;  // 派發流程進行中（防重入）
-    private String systemBestPartial = "";               // 本句最長 partial（final 常空）
-    private long systemT0 = 0;
-    private int systemSamplesLen = 0;
-    private boolean systemRetried = false;               // 本句是否已重試過（error 7/6 只重試一次）
-    private Intent systemIntent = null;                  // 本句的辨識 Intent（重試時重用）
-
-    // ── 逐句佇列（2026-12-14 第二版）──
-    // 首版「上一句未回就丟棄本句」實測 86 句送出、53 句被丟（38% 憑空消失）——
-    // 系統辨識器每句要 1-7 秒，VAD 最快 1.2 秒切一句，丟棄率不可接受。
-    // 改為 FIFO 排隊：VAD 切句照常進佇列，辨識器忙時等待，finish 後 150ms 接著派發。
-    // 上限 4 句（約 30 秒音訊）：隊滿才丟（真實擁塞），停止後佇列照樣排完不漏內容。
+    private final android.os.Handler systemMain =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private volatile boolean liveUseSystem = false;
+    private volatile String liveSystemLocale = "ja-JP";
+    // Generation invalidates work from an earlier live session.
+    private volatile long systemGeneration = 0;
+    // The following state is accessed only on the main thread.
+    private long systemAttempt = 0;
+    private boolean systemLivePending = false;
+    private boolean systemRetried = false;
+    private String systemBestPartial = "";
+    private long systemT0;
+    private int systemSamplesLen;
+    private int systemFailedKeep;
+    private long systemNextAt;
+    private Runnable systemTimeout;
+    private static final String TAG = "SpeechInputPlugin";
     private static final int SYSTEM_QUEUE_MAX = 4;
-
+    private static final int SYSTEM_WINDOW_SECONDS = 12;
     private static final class SysSeg {
         final float[] samples;
         final long t0;
-        SysSeg(float[] samples, long t0) {
+        final long generation;
+        SysSeg(float[] samples, long t0, long generation) {
             this.samples = samples;
             this.t0 = t0;
+            this.generation = generation;
         }
     }
-
     private final java.util.ArrayDeque<SysSeg> systemQueue = new java.util.ArrayDeque<>();
-    private int systemQueueDropped = 0;                  // 隊滿丟棄累計（診斷用）
-
-    // ── RAW 音訊直餵（2026-12-14 第三版）──
-    // hani 片實測：VAD 切句正常、引擎卻大量回「無語音」（16-25 秒空窗×15+）——
-    // 跟一直好用的批次聽寫路徑只差一個：批次餵 RAW、live 餵 AGC 150 倍幫浦訊號。
-    // Google 引擎為原始麥克風設計（內建 AGC），過度加工反而妨害其語音偵測。
-    // 作法：VAD 照吃 AGC 訊號（切句需要增益），但佇列改送「同位置的 RAW 樣本」。
-    private final java.util.ArrayDeque<float[]> systemRawFrames = new java.util.ArrayDeque<>();
-    private int systemRawFramesLen = 0;
-    private int systemFailedKeep = 0;                    // 失敗段 WAV 留檔計數（驗屍用，最多 10 個）
-
-    // ── 第四版：固定 12s 窗（2026-12-14）──
-    // VAD 逐句餵在多輪修復後仍不穩定（error 7 間歇退貨→疑似高頻 create/destroy 打掛辨識服務→主執行緒凍結），
-    // 改用批次聽寫的「已驗證節奏」：每 12 秒一窗、RAW、單 recognizer 依序循環——
-    // 那條路徑被長錄音長期使用從未凍結。代價：字幕延遲 ~12s、句界不如 VAD 精準。
-    private static final int SYSTEM_WINDOW_SECONDS = 12;
+    // Owned by the live capture thread while it is running.
     private final java.util.ArrayList<float[]> systemWindowBuf = new java.util.ArrayList<>();
     private int systemWindowLen = 0;
 
@@ -1740,13 +1678,22 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             }
             liveUseWhisper = useWhisper;
             liveUseParakeet = useParakeet;
-            systemQueue.clear();
-            systemRawFrames.clear();
-            systemRawFramesLen = 0;
+            synchronized (systemQueue) {
+                systemGeneration++;
+                systemQueue.clear();
+            }
+            final long generation = systemGeneration;
+            systemMain.post(() -> {
+                if (generation != systemGeneration) return;
+                systemLivePending = false;
+                clearSystemAttempt();
+                if (systemSegFile != null) systemSegFile.delete();
+                systemSegFile = null;
+                systemNextAt = 0;
+                systemFailedKeep = 0;
+            });
             systemWindowBuf.clear();
             systemWindowLen = 0;
-            systemDispatching = false;
-            systemLivePending = false;
         } catch (Exception e) {
             call.reject("語音模型載入失敗：" + e.getMessage());
             return;
@@ -1798,7 +1745,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             liveRunning = true;
             final AudioRecord rec = liveRecord;
             liveRecord.startRecording();
-            liveThread = new Thread(() -> liveLoop(rec));
+            final long captureGeneration = systemGeneration;
+            liveThread = new Thread(() -> liveLoop(rec, captureGeneration));
             liveThread.start();
 
             JSObject ret = new JSObject();
@@ -1918,7 +1866,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     }
 
     /** 連續收音迴圈：AGC → VAD 句切 → Whisper／SenseVoice → liveSegment 事件 */
-    private void liveLoop(AudioRecord rec) {
+    private void liveLoop(AudioRecord rec, long captureGeneration) {
         final int frame = SAMPLE_RATE / 10; // 100ms
         short[] buf = new short[frame];
         float[] fbuf = new float[frame];
@@ -1942,7 +1890,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                         }
                         systemWindowBuf.clear();
                         systemWindowLen = 0;
-                        recognizeSegmentWithSystem(win, System.currentTimeMillis());
+                        recognizeSegmentWithSystem(win, System.currentTimeMillis(), captureGeneration);
                     }
                     liveVad.acceptWaveform(applyAgc(raw));   // VAD 照餵（不取段）
                     drainLiveSegments();
@@ -1973,7 +1921,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 }
                 systemWindowBuf.clear();
                 systemWindowLen = 0;
-                recognizeSegmentWithSystem(win, System.currentTimeMillis());
+                recognizeSegmentWithSystem(win, System.currentTimeMillis(), captureGeneration);
             }
         } catch (Exception ignored) {
         }
@@ -2041,186 +1989,198 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     // ── 系統辨識器逐句轉寫（ja/ko 即時模式）──
 
-    /** VAD 切出的一句 → 排進佇列（隊滿才丟）→ 嘗試派發 */
-    private void recognizeSegmentWithSystem(float[] samples, long t0) {
-        SysSeg seg = new SysSeg(samples, t0);
-        boolean added;
+    // Capture only enqueues. Recognition state and callbacks stay on the main thread.
+    private void recognizeSegmentWithSystem(float[] samples, long t0, long generation) {
         synchronized (systemQueue) {
+            if (generation != systemGeneration) return;
             if (systemQueue.size() >= SYSTEM_QUEUE_MAX) {
-                systemQueueDropped++;
-                android.util.Log.w(TAG, "system queue full, dropped (total " + systemQueueDropped + ")");
+                android.util.Log.w(TAG, "system queue full, window dropped");
                 return;
             }
-            systemQueue.add(seg);
-            added = true;
+            systemQueue.add(new SysSeg(samples, t0, generation));
         }
-        if (added) dispatchNextSystemSegment();
+        systemMain.post(() -> dispatchNextSystemSegment(generation));
     }
 
-    /** 從佇列取一句寫 WAV 交系統辨識器（EXTRA_AUDIO_SOURCE）；忙線中就不動，等 finish 再叫 */
-    private void dispatchNextSystemSegment() {
-        if (systemLivePending || systemDispatching) return;
-        final SysSeg seg;
+    private void dispatchNextSystemSegment(long generation) {
+        if (generation != systemGeneration || systemLivePending) return;
+        long delay = systemNextAt - android.os.SystemClock.uptimeMillis();
+        if (delay > 0) {
+            systemMain.postDelayed(() -> dispatchNextSystemSegment(generation), delay);
+            return;
+        }
+        SysSeg seg;
         synchronized (systemQueue) {
             seg = systemQueue.poll();
         }
-        if (seg == null) return;
-        systemDispatching = true;
+        if (seg == null || seg.generation != generation) return;
+        systemLivePending = true;
+        systemT0 = seg.t0;
+        systemSamplesLen = seg.samples.length;
+        systemBestPartial = "";
+        systemRetried = false;
         try {
-            // 12s 窗是連續 RAW（天然含靜音與句界），同批次聽寫路徑，不需人工 padding
             byte[] pcm = new byte[seg.samples.length * 2];
             for (int i = 0; i < seg.samples.length; i++) {
                 int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i])) * 32767f);
                 pcm[2 * i] = (byte) v;
                 pcm[2 * i + 1] = (byte) (v >> 8);
             }
-            final File segFile = new File(getContext().getCacheDir(), "live_seg.wav");
-            FileOutputStream fos = new FileOutputStream(segFile);
-            fos.write(wavHeader(pcm.length));
-            fos.write(pcm);
-            fos.flush();
-            fos.close();
-            final ParcelFileDescriptor pfd =
-                    ParcelFileDescriptor.open(segFile, ParcelFileDescriptor.MODE_READ_ONLY);
-            final Activity activity = getActivity();
-            if (activity == null) {
-                systemDispatching = false;
-                pfd.close();
-                return; // Activity 沒了：不再派發（queue 會在 destroy 清掉）
+            // A separate file for each window keeps an in-flight descriptor immutable.
+            systemSegFile = File.createTempFile("live_seg_", ".wav", getContext().getCacheDir());
+            try (FileOutputStream out = new FileOutputStream(systemSegFile)) {
+                out.write(wavHeader(pcm.length));
+                out.write(pcm);
             }
-            activity.runOnUiThread(() -> {
-                try {
-                    cleanupSystemRecognizer();
-                    systemRecognizer = SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
-                            ? SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
-                            : SpeechRecognizer.createSpeechRecognizer(activity);
-                    systemRecognizer.setRecognitionListener(SpeechInputPlugin.this);
-                    systemPfd = pfd;
-                    systemSegFile = segFile;
-                    systemBestPartial = "";
-                    systemT0 = seg.t0;
-                    systemSamplesLen = seg.samples.length;
-                    systemLivePending = true;
-                    systemDispatching = false;
-                    systemRetried = false;
-                    Intent it = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE, liveSystemLocale);
-                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, liveSystemLocale);
-                    it.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pfd);
-                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
-                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING,
-                            AudioFormat.ENCODING_PCM_16BIT);
-                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE);
-                    systemRecognizer.startListening(it);
-                    systemIntent = it;
-                    // 逾時：25 秒沒回（12 秒內的句子正常 1-3 秒回）就收掉，不卡死管線
-                    systemTimeout = new android.os.Handler(android.os.Looper.getMainLooper());
-                    systemTimeout.postDelayed(() -> {
-                        if (systemLivePending) {
-                            android.util.Log.w(TAG, "system segment timeout");
-                            finishSystemSegment(systemBestPartial, "timeout");
-                        }
-                    }, 25_000L);
-                } catch (Exception e) {
-                    android.util.Log.w(TAG, "system segment start failed: " + e);
-                    systemLivePending = false;
-                    systemDispatching = false;
-                    try { pfd.close(); } catch (Exception ignored) { }
-                    // 200ms 後試下一句（本句已消耗，佇列有限必收斂）
-                    new android.os.Handler(android.os.Looper.getMainLooper())
-                            .postDelayed(this::dispatchNextSystemSegment, 200);
-                }
-            });
+            startSystemAttempt(generation);
         } catch (Exception e) {
-            android.util.Log.w(TAG, "system segment write failed: " + e);
-            systemDispatching = false;
-            // 200ms 後試下一句（本句已消耗，佇列有限必收斂）
-            new android.os.Handler(android.os.Looper.getMainLooper())
-                    .postDelayed(this::dispatchNextSystemSegment, 200);
+            android.util.Log.w(TAG, "system window setup failed", e);
+            finishSystemSegment(generation, "", "setup-error");
         }
     }
 
-    /** 收一句的結果（送 liveSegment 事件）並釋放資源，讓下一句能進來 */
-    private void finishSystemSegment(String text, String reason) {
-        if (!systemLivePending) return;
-        systemLivePending = false;
-        if (systemTimeout != null) {
-            systemTimeout.removeCallbacksAndMessages(null);
-            systemTimeout = null;
+    private boolean currentSystemAttempt(long generation, long attempt) {
+        return generation == systemGeneration && systemLivePending && attempt == systemAttempt;
+    }
+
+    // Called only on the main thread. Each attempt has its own listener and fresh descriptor.
+    private void startSystemAttempt(final long generation) {
+        final long attempt = ++systemAttempt;
+        try {
+            Activity activity = getActivity();
+            if (activity == null) throw new IllegalStateException("Activity unavailable");
+            systemPfd = ParcelFileDescriptor.open(systemSegFile, ParcelFileDescriptor.MODE_READ_ONLY);
+            android.util.Log.i(TAG, "system start generation=" + generation + " attempt=" + attempt);
+            android.util.Log.i(TAG, "system create begin attempt=" + attempt);
+            systemRecognizer = SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
+                    ? SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+                    : SpeechRecognizer.createSpeechRecognizer(activity);
+            android.util.Log.i(TAG, "system create end attempt=" + attempt);
+            systemRecognizer.setRecognitionListener(new RecognitionListener() {
+                public void onReadyForSpeech(Bundle params) {}
+                public void onBeginningOfSpeech() {}
+                public void onRmsChanged(float rms) {}
+                public void onBufferReceived(byte[] buffer) {}
+                public void onEndOfSpeech() {}
+                public void onEvent(int type, Bundle params) {}
+                public void onPartialResults(Bundle results) {
+                    if (!currentSystemAttempt(generation, attempt)) return;
+                    String t = firstMatch(results);
+                    if (t != null && t.trim().length() > systemBestPartial.length())
+                        systemBestPartial = t.trim();
+                }
+                public void onResults(Bundle results) {
+                    if (!currentSystemAttempt(generation, attempt)) return;
+                    String t = firstMatch(results);
+                    if (t != null && t.trim().length() > systemBestPartial.length())
+                        systemBestPartial = t.trim();
+                    finishSystemSegment(generation, systemBestPartial, "engine-end");
+                }
+                public void onError(int error) {
+                    if (!currentSystemAttempt(generation, attempt)) return;
+                    android.util.Log.w(TAG, "system error=" + error + " attempt=" + attempt);
+                    if (!systemRetried && (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                            || error == SpeechRecognizer.ERROR_NO_MATCH)) {
+                        systemRetried = true;
+                        clearSystemAttempt();
+                        systemBestPartial = "";
+                        systemMain.postDelayed(() -> {
+                            if (generation == systemGeneration && systemLivePending)
+                                startSystemAttempt(generation);
+                        }, 150);
+                    } else {
+                        finishSystemSegment(generation, systemBestPartial, "error-" + error);
+                    }
+                }
+            });
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, liveSystemLocale);
+            intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, systemPfd);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT);
+            intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE);
+            android.util.Log.i(TAG, "system startListening begin attempt=" + attempt);
+            systemRecognizer.startListening(intent);
+            android.util.Log.i(TAG, "system startListening end attempt=" + attempt);
+            systemTimeout = () -> {
+                if (!currentSystemAttempt(generation, attempt)) return;
+                android.util.Log.w(TAG, "system timeout attempt=" + attempt);
+                finishSystemSegment(generation, systemBestPartial, "timeout");
+            };
+            systemMain.postDelayed(systemTimeout, 25000);
+        } catch (Exception e) {
+            android.util.Log.w(TAG, "system start failed", e);
+            finishSystemSegment(generation, systemBestPartial, "start-error");
         }
+    }
+
+    private void finishSystemSegment(long generation, String text, String reason) {
+        if (generation != systemGeneration || !systemLivePending) return;
+        systemLivePending = false;
         String t = text == null ? "" : text.trim();
         if (!t.isEmpty() && !looksDegenerate(t)) {
-            int ms = (int) (System.currentTimeMillis() - systemT0);
-            android.util.Log.i(TAG, String.format(
-                    "liveSegment agc=%.1f len=%d ms=%d engine=system(%s) text=%s",
-                    liveGain, systemSamplesLen, ms, liveSystemLocale, t));
             JSObject p = new JSObject();
             p.put("text", t);
             p.put("language", liveLanguage);
             p.put("audioMs", Math.round(systemSamplesLen * 1000.0 / SAMPLE_RATE));
-            p.put("inferenceMs", ms);
+            p.put("inferenceMs", (int) (System.currentTimeMillis() - systemT0));
             notifyListeners("liveSegment", p);
         } else {
-            android.util.Log.i(TAG, "system segment empty (" + reason + ")");
-            // 失敗段留檔驗屍（最多 10 個）：確認是「真沒人講話」還是「引擎該聽沒聽」
+            android.util.Log.i(TAG, "system window empty: " + reason);
             if ((reason.startsWith("error") || reason.equals("timeout")) && systemSegFile != null
                     && systemFailedKeep < 10) {
-                systemFailedKeep++;
-                File keep = new File(getContext().getCacheDir(), "failed_seg_" + systemFailedKeep + ".wav");
-                try {
-                    if (systemSegFile.renameTo(keep)) systemSegFile = null;
-                } catch (Exception ignored) {
-                }
+                File keep = new File(getContext().getCacheDir(), "failed_seg_" + (++systemFailedKeep) + ".wav");
+                if (systemSegFile.renameTo(keep)) systemSegFile = null;
             }
         }
-        cleanupSystemRecognizer();
-        // 150ms 後派發下一句：讓舊 recognizer 完全收掉（避免 ENGINE_BUSY）、句子間留縫
-        new android.os.Handler(android.os.Looper.getMainLooper())
-                .postDelayed(this::dispatchNextSystemSegment, 150);
+        clearSystemAttempt();
+        if (systemSegFile != null) systemSegFile.delete();
+        systemSegFile = null;
+        systemNextAt = android.os.SystemClock.uptimeMillis() + 150;
+        systemMain.postDelayed(() -> dispatchNextSystemSegment(generation), 150);
     }
 
-    private void cleanupSystemRecognizer() {
-        systemIntent = null;
+    // Invalidate the listener before destroying its recognizer or closing its descriptor.
+    private void clearSystemAttempt() {
+        ++systemAttempt;
+        if (systemTimeout != null) systemMain.removeCallbacks(systemTimeout);
+        systemTimeout = null;
         if (systemRecognizer != null) {
-            try {
-                systemRecognizer.destroy();
-            } catch (Exception ignored) {
-            }
+            android.util.Log.i(TAG, "system destroy begin");
+            try { systemRecognizer.destroy(); } catch (Exception ignored) {}
+            android.util.Log.i(TAG, "system destroy end");
             systemRecognizer = null;
         }
         if (systemPfd != null) {
-            try {
-                systemPfd.close();
-            } catch (Exception ignored) {
-            }
+            try { systemPfd.close(); } catch (Exception ignored) {}
             systemPfd = null;
         }
-        if (systemSegFile != null) {
-            try {
-                systemSegFile.delete();
-            } catch (Exception ignored) {
-            }
-            systemSegFile = null;
+    }
+
+    private void resetSystemSession() {
+        synchronized (systemQueue) {
+            systemGeneration++;
+            systemQueue.clear();
         }
+        final long generation = systemGeneration;
+        systemMain.post(() -> {
+            if (generation != systemGeneration) return;
+            systemLivePending = false;
+            clearSystemAttempt();
+            if (systemSegFile != null) systemSegFile.delete();
+            systemSegFile = null;
+        });
     }
 
     @Override
     protected void handleOnDestroy() {
         // 收掉進行中的即時翻譯、錄音與轉寫
+        resetSystemSession();
         stopLiveInternal();
         releaseWhisper();
         releaseParakeet();
-        cleanupSystemRecognizer();
-        systemQueue.clear();
-        systemRawFrames.clear();
-        systemRawFramesLen = 0;
-        systemWindowBuf.clear();
-        systemWindowLen = 0;
-        systemDispatching = false;
-        systemLivePending = false;
         recording = false;
         try {
             if (audioRecord != null) {
