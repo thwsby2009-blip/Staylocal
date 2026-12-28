@@ -1101,11 +1101,27 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             // 低音量＋BGM 段落常間歇性發生，同段立即重餵一次往往就過（2026-12-14 實測 25% 被退）
             if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                     || error == SpeechRecognizer.ERROR_NO_MATCH)
-                    && !systemRetried && systemRecognizer != null && systemIntent != null) {
+                    && !systemRetried && systemRecognizer != null && systemIntent != null
+                    && systemSegFile != null) {
+                // 重試必須重新開檔：EXTRA_AUDIO_SOURCE 的 PFD 第一次辨識已被讀到 EOF，
+                // 重用舊 intent＝讀空檔＝100ms 內秒退 error 7（2026-12-14 實測 20 次重試只救回 3 句的根因）
                 systemRetried = true;
                 android.util.Log.w(TAG, "system segment retry (error " + error + ")");
-                systemRecognizer.startListening(systemIntent);
-                return;
+                try {
+                    if (systemPfd != null) {
+                        try { systemPfd.close(); } catch (Exception ignored) { }
+                    }
+                    systemPfd = ParcelFileDescriptor.open(systemSegFile,
+                            ParcelFileDescriptor.MODE_READ_ONLY);
+                    systemIntent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, systemPfd);
+                    systemBestPartial = "";
+                    systemRecognizer.startListening(systemIntent);
+                    return;
+                } catch (Exception e) {
+                    android.util.Log.w(TAG, "system segment retry failed: " + e);
+                    finishSystemSegment(systemBestPartial, "retry-error");
+                    return;
+                }
             }
             // 其他錯誤或重試仍失敗：本句放棄，不中斷整輪
             android.util.Log.w(TAG, "system segment onError " + error);
