@@ -255,6 +255,9 @@ const PHRASE_FIXES: PhraseFix[] = [
   { en: 'head on over', bad: ['終止'], good: '前往' }, // seg 8 "we gotta head on over to the next spot"→"終止到下一個地方"
   // ── 12-11 台南輪 2（Z_IhLFJdBhM，截圖驗收譯文層錯誤）──
   { en: 'hayashi department store', bad: ['海莎百貨商店', 'Hayashi百貨商店', '哈亞西百貨商店'], good: '林百貨' }, // seg 21/59 Hayashi Department Store→「海莎百貨商店/Hayashi百貨商店」（ML Kit 保留羅馬拼音變體）
+  // ── 12-14 高雄輪 9（VmKZV0xQz1s，譯文層）──
+  { en: 'spring and autumn pavilions', bad: ['春秋的涼亭'], good: '春秋閣' }, // seg 36 Spring and Autumn Pavilions→「春秋的涼亭」（ASR 聽對 ML Kit 直譯）
+  { en: 'guanyin', bad: ['關吟'], good: '觀音' }, // seg 36 Guan Yin→「關吟，菩薩的同情」
   // ── 12-14 高雄輪 5（fUkV29rGvmE，log 驗收譯文層）──
   { en: 'holafly', bad: ['橄欖'], good: 'Holafly（eSIM）' }, // 來源層已修 Olifly→Holafly，ML Kit 仍當 olive 譯「橄欖」；en 綁定擋真 olive 誤傷
   { en: 'chicken fat plants', bad: ['雞肉脂肪植物'], good: '雞肉飯糰' }, // chicken fan tuan（飯糰）錯聽 fat plants

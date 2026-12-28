@@ -413,6 +413,21 @@ export const PLACE_FIXES: PlaceFix[] = [
   { context: /\b(monkey|mountain)\b/i, wrong: /\bshosh[ae]n\b/gi, right: 'Shoushan' },
   // 獼猴 macaque 變體：macacs（seg 25→「力學」）——非英文詞免語境
   { context: null, wrong: /\bmacacs\b/gi, right: 'macaques' },
+  // ── 12-14 高雄輪 9（VmKZV0xQz1s，Maddie Tsang two days，40 段全捕）──
+  // Kaohsiung 變體（第九部片）：Gaxiang（seg 4→「古興」）、Gaosheng 連寫（seg 33→「雨生」！）、
+  // Daoshan（seg 16→「達山」）、Gaoshang（seg 17/37→「高尚/高聲」）、Dalsham（seg 19）、
+  // Galson（seg 20→「甘森」）、Gaohensg（seg 34→「高州」）、Mao Teng（seg 33→「毛騰」）——皆非英文組合免語境
+  { context: null, wrong: /\b(gaxiang|gaosheng|daoshan|gaoshang|dalsham|galson|gaohensg|mao teng)\b/gi, right: 'Kaohsiung' },
+  // 瑞豐夜市瘋狂錯聽：Brave Ball（seg 6→「勇敢的舞會夜市」）——掛 night market 語境
+  { context: /\bnight market\b/i, wrong: /\bbrave ball\b/gi, right: 'Ruifeng' },
+  // 哈瑪星 Hamasen 新錯聽：Hummusin（seg 20→「hummusin鐵路文化公園」，hummus 鷹嘴豆泥撞音）——非英文詞免語境
+  { context: null, wrong: /\bhummusin\b/gi, right: 'Hamasen' },
+  // 三民區首樣：Sanman District（seg 17→「桑曼區」）——掛 district 語境
+  { context: /\bdistrict\b/i, wrong: /\bsanman\b/gi, right: 'Sanmin' },
+  // 哪吒 Nezha：Noja（seg 30「dedicated to Noja, a Taoist deity」）——非英文詞免語境
+  { context: null, wrong: /\bnoja\b/gi, right: 'Nezha' },
+  // 糖葫蘆 tanghulu：Tongaloo/Tungaloo（seg 14→「大羅布/巨大的伎倆」）——非英文詞免語境
+  { context: null, wrong: /\bt(ong|ung)aloo\b/gi, right: 'tanghulu' },
   // 花蓮空軍基地（seg 11）：Balian（→「花蓮」譯對但 Balian 是 Sophie 輪已收的錯聽變體，重複出現＝穩定錯聽）
   // 已收，免重複
 ]

@@ -425,6 +425,20 @@
       "good": "林百貨"
     },
     {
+      "en": "spring and autumn pavilions",
+      "bad": [
+        "春秋的涼亭"
+      ],
+      "good": "春秋閣"
+    },
+    {
+      "en": "guanyin",
+      "bad": [
+        "關吟"
+      ],
+      "good": "觀音"
+    },
+    {
       "en": "holafly",
       "bad": [
         "橄欖"
@@ -1561,6 +1575,42 @@
       "wrong_pattern": "\\bmacacs\\b",
       "wrong_flags": "gi",
       "right": "macaques"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\b(gaxiang|gaosheng|daoshan|gaoshang|dalsham|galson|gaohensg|mao teng)\\b",
+      "wrong_flags": "gi",
+      "right": "Kaohsiung"
+    },
+    {
+      "context": "/\\bnight market\\b/i",
+      "wrong_pattern": "\\bbrave ball\\b",
+      "wrong_flags": "gi",
+      "right": "Ruifeng"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bhummusin\\b",
+      "wrong_flags": "gi",
+      "right": "Hamasen"
+    },
+    {
+      "context": "/\\bdistrict\\b/i",
+      "wrong_pattern": "\\bsanman\\b",
+      "wrong_flags": "gi",
+      "right": "Sanmin"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bnoja\\b",
+      "wrong_flags": "gi",
+      "right": "Nezha"
+    },
+    {
+      "context": null,
+      "wrong_pattern": "\\bt(ong|ung)aloo\\b",
+      "wrong_flags": "gi",
+      "right": "tanghulu"
     }
   ]
 }
