@@ -1097,7 +1097,17 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     @Override
     public void onError(int error) {
         if (systemLivePending) {
-            // 即時模式（ja/ko）：本句失敗就丟（no-match 常見於短雜訊句），不中斷整輪
+            // error 7（SPEECH_TIMEOUT）/6（NO_MATCH）＝引擎內部偵測不到語音——
+            // 低音量＋BGM 段落常間歇性發生，同段立即重餵一次往往就過（2026-12-14 實測 25% 被退）
+            if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                    || error == SpeechRecognizer.ERROR_NO_MATCH)
+                    && !systemRetried && systemRecognizer != null && systemIntent != null) {
+                systemRetried = true;
+                android.util.Log.w(TAG, "system segment retry (error " + error + ")");
+                systemRecognizer.startListening(systemIntent);
+                return;
+            }
+            // 其他錯誤或重試仍失敗：本句放棄，不中斷整輪
             android.util.Log.w(TAG, "system segment onError " + error);
             finishSystemSegment(systemBestPartial, "error-" + error);
             return;
@@ -1188,6 +1198,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private String systemBestPartial = "";               // 本句最長 partial（final 常空）
     private long systemT0 = 0;
     private int systemSamplesLen = 0;
+    private boolean systemRetried = false;               // 本句是否已重試過（error 7/6 只重試一次）
+    private Intent systemIntent = null;                  // 本句的辨識 Intent（重試時重用）
 
     // ── 逐句佇列（2026-12-14 第二版）──
     // 首版「上一句未回就丟棄本句」實測 86 句送出、53 句被丟（38% 憑空消失）——
@@ -2013,6 +2025,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                     systemSamplesLen = seg.samples.length;
                     systemLivePending = true;
                     systemDispatching = false;
+                    systemRetried = false;
                     Intent it = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                     it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -2025,6 +2038,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                             AudioFormat.ENCODING_PCM_16BIT);
                     it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE);
                     systemRecognizer.startListening(it);
+                    systemIntent = it;
                     // 逾時：25 秒沒回（12 秒內的句子正常 1-3 秒回）就收掉，不卡死管線
                     systemTimeout = new android.os.Handler(android.os.Looper.getMainLooper());
                     systemTimeout.postDelayed(() -> {
@@ -2082,6 +2096,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     }
 
     private void cleanupSystemRecognizer() {
+        systemIntent = null;
         if (systemRecognizer != null) {
             try {
                 systemRecognizer.destroy();
