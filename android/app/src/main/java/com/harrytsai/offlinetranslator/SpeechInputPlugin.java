@@ -1167,6 +1167,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private long systemAttempt = 0;
     private boolean systemLivePending = false;
     private boolean systemRetried = false;
+    private boolean systemEmittedSegments = false;
     private String systemBestPartial = "";
     private long systemT0;
     private int systemSamplesLen;
@@ -2019,6 +2020,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemSamplesLen = seg.samples.length;
         systemBestPartial = "";
         systemRetried = false;
+        systemEmittedSegments = false;
         try {
             byte[] pcm = new byte[seg.samples.length * 2];
             for (int i = 0; i < seg.samples.length; i++) {
@@ -2027,9 +2029,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 pcm[2 * i + 1] = (byte) (v >> 8);
             }
             // A separate file for each window keeps an in-flight descriptor immutable.
-            systemSegFile = File.createTempFile("live_seg_", ".wav", getContext().getCacheDir());
+            systemSegFile = File.createTempFile("live_seg_", ".pcm", getContext().getCacheDir());
             try (FileOutputStream out = new FileOutputStream(systemSegFile)) {
-                out.write(wavHeader(pcm.length));
                 out.write(pcm);
             }
             startSystemAttempt(generation);
@@ -2063,6 +2064,22 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 public void onBufferReceived(byte[] buffer) {}
                 public void onEndOfSpeech() {}
                 public void onEvent(int type, Bundle params) {}
+                public void onSegmentResults(Bundle results) {
+                    if (!currentSystemAttempt(generation, attempt)) return;
+                    String t = firstMatch(results);
+                    android.util.Log.i(TAG, "system segment result attempt=" + attempt);
+                    if (t != null && !t.trim().isEmpty() && !looksDegenerate(t)) {
+                        systemEmittedSegments = true;
+                        emitSystemWindowText(t.trim());
+                    }
+                    systemBestPartial = "";
+                }
+                public void onEndOfSegmentedSession() {
+                    if (!currentSystemAttempt(generation, attempt)) return;
+                    android.util.Log.i(TAG, "system segmented end attempt=" + attempt);
+                    finishSystemSegment(generation, systemEmittedSegments ? "" : systemBestPartial,
+                            "segmented-end");
+                }
                 public void onPartialResults(Bundle results) {
                     if (!currentSystemAttempt(generation, attempt)) return;
                     String t = firstMatch(results);
@@ -2071,6 +2088,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 }
                 public void onResults(Bundle results) {
                     if (!currentSystemAttempt(generation, attempt)) return;
+                    if (systemEmittedSegments) {
+                        finishSystemSegment(generation, "", "segmented-end");
+                        return;
+                    }
                     String t = firstMatch(results);
                     if (t != null && t.trim().length() > systemBestPartial.length())
                         systemBestPartial = t.trim();
@@ -2079,7 +2100,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 public void onError(int error) {
                     if (!currentSystemAttempt(generation, attempt)) return;
                     android.util.Log.w(TAG, "system error=" + error + " attempt=" + attempt);
-                    if (!systemRetried && (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                    if (!systemEmittedSegments && !systemRetried && (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                             || error == SpeechRecognizer.ERROR_NO_MATCH)) {
                         systemRetried = true;
                         clearSystemAttempt();
@@ -2089,7 +2110,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                                 startSystemAttempt(generation);
                         }, 150);
                     } else {
-                        finishSystemSegment(generation, systemBestPartial, "error-" + error);
+                        finishSystemSegment(generation, systemEmittedSegments ? "" : systemBestPartial,
+                                "error-" + error);
                     }
                 }
             });
@@ -2098,6 +2120,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, liveSystemLocale);
             intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, systemPfd);
+            intent.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION,
+                    RecognizerIntent.EXTRA_AUDIO_SOURCE);
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT);
             intent.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE);
@@ -2121,17 +2145,12 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemLivePending = false;
         String t = text == null ? "" : text.trim();
         if (!t.isEmpty() && !looksDegenerate(t)) {
-            JSObject p = new JSObject();
-            p.put("text", t);
-            p.put("language", liveLanguage);
-            p.put("audioMs", Math.round(systemSamplesLen * 1000.0 / SAMPLE_RATE));
-            p.put("inferenceMs", (int) (System.currentTimeMillis() - systemT0));
-            notifyListeners("liveSegment", p);
+            emitSystemWindowText(t);
         } else {
             android.util.Log.i(TAG, "system window empty: " + reason);
             if ((reason.startsWith("error") || reason.equals("timeout")) && systemSegFile != null
                     && systemFailedKeep < 10) {
-                File keep = new File(getContext().getCacheDir(), "failed_seg_" + (++systemFailedKeep) + ".wav");
+                File keep = new File(getContext().getCacheDir(), "failed_seg_" + (++systemFailedKeep) + ".pcm");
                 if (systemSegFile.renameTo(keep)) systemSegFile = null;
             }
         }
@@ -2140,6 +2159,15 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemSegFile = null;
         systemNextAt = android.os.SystemClock.uptimeMillis() + 150;
         systemMain.postDelayed(() -> dispatchNextSystemSegment(generation), 150);
+    }
+
+    private void emitSystemWindowText(String text) {
+        JSObject p = new JSObject();
+        p.put("text", text);
+        p.put("language", liveLanguage);
+        p.put("audioMs", Math.round(systemSamplesLen * 1000.0 / SAMPLE_RATE));
+        p.put("inferenceMs", (int) (System.currentTimeMillis() - systemT0));
+        notifyListeners("liveSegment", p);
     }
 
     // Invalidate the listener before destroying its recognizer or closing its descriptor.
