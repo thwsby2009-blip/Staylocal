@@ -9,11 +9,19 @@ import { tidyCjk } from './translationService'
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => ({}) }))
 
 describe('即時翻譯：語言 → 語音引擎對應', () => {
-  it('中／英／日／韓／粵 走 SenseVoice（即使多語模型已安裝也優先）', () => {
-    for (const lang of ['zh', 'en', 'ja', 'ko', 'yue']) {
+  it('中／英／粵 走 SenseVoice（即使多語模型已安裝也優先）', () => {
+    for (const lang of ['zh', 'en', 'yue']) {
       expect(isSenseVoiceLanguage(lang)).toBe(true)
       expect(liveEngineFor(lang, false)).toBe('sensevoice')
       expect(liveEngineFor(lang, true)).toBe('sensevoice')
+    }
+  })
+
+  it('日／韓走 Android 系統辨識器（2026-12-14：SenseVoice 對 vlog 收音重度碎，系統端側品質較好且免模型）', () => {
+    for (const lang of ['ja', 'ko']) {
+      expect(isSenseVoiceLanguage(lang)).toBe(true) // 聽寫模式仍可用 SenseVoice
+      expect(liveEngineFor(lang, false)).toBe('system')
+      expect(liveEngineFor(lang, true)).toBe('system') // 與模型安裝狀態無關
     }
   })
 

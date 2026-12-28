@@ -1049,6 +1049,14 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onPartialResults(Bundle partialResults) {
+        if (systemLivePending) {
+            // 即時模式（ja/ko）：partial 是同句的持續修訂 → 只留最長一份
+            String t = firstMatch(partialResults);
+            if (t != null && t.trim().length() > systemBestPartial.length()) {
+                systemBestPartial = t.trim();
+            }
+            return;
+        }
         String text = firstMatch(partialResults);
         if (transcribing) {
             // 轉檔模式：partial 是同一份逐字稿的修訂版 → 只取最長的一份
@@ -1065,6 +1073,14 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onResults(Bundle results) {
+        if (systemLivePending) {
+            String t = firstMatch(results);
+            if (t != null && t.trim().length() > systemBestPartial.length()) {
+                systemBestPartial = t.trim();
+            }
+            finishSystemSegment(systemBestPartial, "engine-end");
+            return;
+        }
         String text = firstMatch(results);
         if (transcribing) {
             // final 常為空（音檔模式）→ 用本段最長的 partial，收下後換下一段
@@ -1080,6 +1096,12 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
 
     @Override
     public void onError(int error) {
+        if (systemLivePending) {
+            // 即時模式（ja/ko）：本句失敗就丟（no-match 常見於短雜訊句），不中斷整輪
+            android.util.Log.w(TAG, "system segment onError " + error);
+            finishSystemSegment(systemBestPartial, "error-" + error);
+            return;
+        }
         String[] rm = describeError(error);
         if (transcribing) {
             // 本段失敗：收下已有文字、繼續下一段；最後一段才決定成功或失敗
@@ -1149,6 +1171,23 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     /** 本輪即時翻譯用的是 Whisper（非 SenseVoice 語言）還是 SenseVoice */
     private volatile boolean liveUseWhisper = false;
     private volatile boolean liveUseParakeet = false;
+
+    // ── 日/韓即時辨識：Android 系統辨識器（2026-12-14）──
+    // SenseVoice 對旅遊 vlog 收音重度碎 6-7 成（兩型片實證）→ ja/ko 逐句改走系統辨識器：
+    // VAD 切句不變，每句音訊寫成 WAV 用 EXTRA_AUDIO_SOURCE 餵引擎（批次聽寫已驗證此路徑）。
+    // 端側天生離線、免模型下載、免 API key。
+    private static final String TAG = "SpeechInputPlugin";
+    private SpeechRecognizer systemRecognizer;
+    private ParcelFileDescriptor systemPfd;
+    private File systemSegFile;
+    private android.os.Handler systemTimeout;
+    private volatile boolean liveUseSystem = false;      // 本輪即時翻譯走系統辨識器
+    private volatile String liveSystemLocale = "ja-JP";  // 系統辨識器語言 locale
+    private volatile boolean systemBusy = false;         // 上一句還在辨識中（未回結果）
+    private volatile boolean systemLivePending = false;  // 系統辨識器正在處理某一句
+    private String systemBestPartial = "";               // 本句最長 partial（final 常空）
+    private long systemT0 = 0;
+    private int systemSamplesLen = 0;
 
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
@@ -1578,6 +1617,9 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             return;
         }
         final String language = call.getString("language", "zh");
+        // 日/韓 → 系統辨識器（免 SenseVoice 模型）；系統服務不存在時 onError 會回報
+        liveUseSystem = "ja".equals(language) || "ko".equals(language);
+        liveSystemLocale = "ja".equals(language) ? "ja-JP" : "ko-KR";
         File v = vadModelFile();
         if (!v.exists() || v.length() < 100_000) {
             call.reject("尚未下載句切模型，請先下載");
@@ -1605,7 +1647,9 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             useParakeet = false;
             useWhisper = false;
         }
-        if (useWhisper) {
+        if (liveUseSystem) {
+            // 系統辨識器不需要任何模型檔（端側資料由系統管理）
+        } else if (useWhisper) {
             if (!validWhisperSize(whisperSize) || !whisperInstalled(whisperSize)) {
                 call.reject("「" + language + "」需要多語模型（" + whisperSize + "），請先下載");
                 return;
@@ -1620,7 +1664,9 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             return;
         }
         try {
-            if (useParakeet) {
+            if (liveUseSystem) {
+                // 系統辨識器逐句建立，不需預載
+            } else if (useParakeet) {
                 ensureParakeet();
             } else if (useWhisper) {
                 ensureWhisper(whisperSize, language);
@@ -1630,6 +1676,8 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             }
             liveUseWhisper = useWhisper;
             liveUseParakeet = useParakeet;
+            systemBusy = false;
+            systemLivePending = false;
         } catch (Exception e) {
             call.reject("語音模型載入失敗：" + e.getMessage());
             return;
@@ -1849,6 +1897,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             if (samples == null) continue;
             if (samples.length < SAMPLE_RATE / 4) continue;                   // <0.25s 丟棄
             long t0 = System.currentTimeMillis();
+            if (liveUseSystem) {
+                recognizeSegmentWithSystem(samples, t0);
+                continue;
+            }
             String text = "";
             final OfflineRecognizer rec = liveUseParakeet ? parakeetRecognizer
                     : (liveUseWhisper ? whisperRecognizer : svRecognizer);
@@ -1887,12 +1939,145 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         }
     }
 
+    // ── 系統辨識器逐句轉寫（ja/ko 即時模式）──
+
+    /** 把 VAD 切出的一句寫成 WAV，交系統辨識器（EXTRA_AUDIO_SOURCE）轉文字 */
+    private void recognizeSegmentWithSystem(float[] samples, long t0) {
+        if (systemBusy) {
+            // 上一句還沒回（系統辨識偶爾較慢）→ 丟棄本句避免疊字；寧缺勿濫
+            android.util.Log.w(TAG, "system segment dropped (previous still pending)");
+            return;
+        }
+        try {
+            byte[] pcm = new byte[samples.length * 2];
+            for (int i = 0; i < samples.length; i++) {
+                int v = Math.round(Math.max(-1f, Math.min(1f, samples[i])) * 32767f);
+                pcm[2 * i] = (byte) v;
+                pcm[2 * i + 1] = (byte) (v >> 8);
+            }
+            final File segFile = new File(getContext().getCacheDir(), "live_seg.wav");
+            FileOutputStream fos = new FileOutputStream(segFile);
+            fos.write(wavHeader(pcm.length));
+            fos.write(pcm);
+            fos.flush();
+            fos.close();
+            final ParcelFileDescriptor pfd =
+                    ParcelFileDescriptor.open(segFile, ParcelFileDescriptor.MODE_READ_ONLY);
+            final Activity activity = getActivity();
+            if (activity == null) {
+                systemBusy = false;
+                pfd.close();
+                return;
+            }
+            systemBusy = true;
+            systemBestPartial = "";
+            systemT0 = t0;
+            systemSamplesLen = samples.length;
+            final long t00 = t0;
+            final int segLen = samples.length;
+            activity.runOnUiThread(() -> {
+                try {
+                    cleanupSystemRecognizer();
+                    systemRecognizer = SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
+                            ? SpeechRecognizer.createOnDeviceSpeechRecognizer(activity)
+                            : SpeechRecognizer.createSpeechRecognizer(activity);
+                    systemRecognizer.setRecognitionListener(SpeechInputPlugin.this);
+                    systemPfd = pfd;
+                    systemSegFile = segFile;
+                    systemLivePending = true;
+                    Intent it = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE, liveSystemLocale);
+                    it.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, liveSystemLocale);
+                    it.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pfd);
+                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
+                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING,
+                            AudioFormat.ENCODING_PCM_16BIT);
+                    it.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, SAMPLE_RATE);
+                    systemRecognizer.startListening(it);
+                    // 逾時：25 秒沒回（12 秒內的句子正常 1-3 秒回）就收掉，不卡死管線
+                    systemTimeout = new android.os.Handler(android.os.Looper.getMainLooper());
+                    systemTimeout.postDelayed(() -> {
+                        if (systemLivePending) {
+                            android.util.Log.w(TAG, "system segment timeout");
+                            finishSystemSegment(systemBestPartial, "timeout");
+                        }
+                    }, 25_000L);
+                } catch (Exception e) {
+                    android.util.Log.w(TAG, "system segment start failed: " + e);
+                    systemLivePending = false;
+                    systemBusy = false;
+                    try { pfd.close(); } catch (Exception ignored) { }
+                }
+            });
+        } catch (Exception e) {
+            android.util.Log.w(TAG, "system segment write failed: " + e);
+            systemBusy = false;
+        }
+    }
+
+    /** 收一句的結果（送 liveSegment 事件）並釋放資源，讓下一句能進來 */
+    private void finishSystemSegment(String text, String reason) {
+        if (!systemLivePending) return;
+        systemLivePending = false;
+        if (systemTimeout != null) {
+            systemTimeout.removeCallbacksAndMessages(null);
+            systemTimeout = null;
+        }
+        String t = text == null ? "" : text.trim();
+        if (!t.isEmpty() && !looksDegenerate(t)) {
+            int ms = (int) (System.currentTimeMillis() - systemT0);
+            android.util.Log.i(TAG, String.format(
+                    "liveSegment agc=%.1f len=%d ms=%d engine=system(%s) text=%s",
+                    liveGain, systemSamplesLen, ms, liveSystemLocale, t));
+            JSObject p = new JSObject();
+            p.put("text", t);
+            p.put("language", liveLanguage);
+            p.put("audioMs", Math.round(systemSamplesLen * 1000.0 / SAMPLE_RATE));
+            p.put("inferenceMs", ms);
+            notifyListeners("liveSegment", p);
+        } else {
+            android.util.Log.i(TAG, "system segment empty (" + reason + ")");
+        }
+        systemBusy = false;
+        cleanupSystemRecognizer();
+    }
+
+    private void cleanupSystemRecognizer() {
+        if (systemRecognizer != null) {
+            try {
+                systemRecognizer.destroy();
+            } catch (Exception ignored) {
+            }
+            systemRecognizer = null;
+        }
+        if (systemPfd != null) {
+            try {
+                systemPfd.close();
+            } catch (Exception ignored) {
+            }
+            systemPfd = null;
+        }
+        if (systemSegFile != null) {
+            try {
+                systemSegFile.delete();
+            } catch (Exception ignored) {
+            }
+            systemSegFile = null;
+        }
+    }
+
     @Override
     protected void handleOnDestroy() {
         // 收掉進行中的即時翻譯、錄音與轉寫
         stopLiveInternal();
         releaseWhisper();
         releaseParakeet();
+        cleanupSystemRecognizer();
+        systemBusy = false;
+        systemLivePending = false;
         recording = false;
         try {
             if (audioRecord != null) {

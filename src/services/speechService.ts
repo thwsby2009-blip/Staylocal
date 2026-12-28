@@ -493,13 +493,19 @@ export function parakeetSupports(langCode: string): boolean {
  * 中／英／日／韓／粵 → SenseVoice；Parakeet 已安裝且支援 → parakeet（優先於 Whisper）；
  * 其餘 → Whisper 多語（未安裝回 null）。
  */
+export type LiveEngine = 'sensevoice' | 'whisper' | 'parakeet' | 'system'
+
 export function liveEngineFor(
   langCode: string,
   whisperInstalled: boolean,
   parakeetInstalled = false,
-): 'sensevoice' | 'whisper' | 'parakeet' | null {
+): LiveEngine | null {
   // Parakeet 優先（含英文——比 SenseVoice 的英文更快更準）；未安裝才落到原優先序
   if (parakeetInstalled && parakeetSupports(langCode)) return 'parakeet'
+  // 日/韓改走 Android 系統辨識器（2026-12-14）：SenseVoice 對旅遊 vlog 收音
+  // 重度碎 6-7 成（兩型片實證），系統辨識器（Google 端側）品質遠超且免模型下載——
+  // VAD 切句不變，原生端逐句餵 EXTRA_AUDIO_SOURCE。系統不支援時才落回 SenseVoice
+  if (langCode === 'ja' || langCode === 'ko') return 'system'
   if (senseVoiceLangFor(langCode)) return 'sensevoice'
   return whisperInstalled ? 'whisper' : null
 }

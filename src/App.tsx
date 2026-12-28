@@ -622,6 +622,10 @@ function App() {
       setLiveError('即時翻譯需要「高準度離線語音模型」（約 240MB），請先在下方下載')
       return
     }
+    // 日/韓走 Android 系統辨識器（免模型下載、免網路）；系統不支援時會在啟動後以錯誤回報
+    if (engine === 'system') {
+      setNotice('日/韓即時辨識改用 Android 系統語音辨識（免下載模型）——品質明顯較 SenseVoice 好')
+    }
     if (!status.vadInstalled) {
       setLiveError('即時翻譯需要「句切模型」（約 2MB），請先在下方下載')
       return
@@ -687,9 +691,12 @@ function App() {
 
   // 即時頁的模型需求（依目前選的來源語言決定要不要多語模型）
   const srcIsSvLang = isSenseVoiceLanguage(source)
+  // 日/韓即時辨識走 Android 系統辨識器：不需要 SenseVoice／Whisper，只需 VAD
+  const srcIsSystemLang = source === 'ja' || source === 'ko'
   const liveNeedVad = !liveModel?.vadInstalled
-  const liveNeedSv = srcIsSvLang && !liveModel?.asrInstalled
-  const liveNeedWhisper = !srcIsSvLang && !liveModel?.whisperInstalled?.[whisperSize]
+  const liveNeedSv = srcIsSvLang && !srcIsSystemLang && !liveModel?.asrInstalled
+  const liveNeedWhisper =
+    !srcIsSvLang && !srcIsSystemLang && !liveModel?.whisperInstalled?.[whisperSize]
 
   return (
     <div className="app">

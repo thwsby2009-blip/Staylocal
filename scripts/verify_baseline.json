@@ -88,6 +88,8 @@
   "screenshots/v6-t2.png",
   "screenshots/v6-tap-test.png",
   "scripts/fetch-deps.sh",
+  "scripts/repo_verify.py",
+  "scripts/verify_baseline.json",
   "src/App.css",
   "src/App.tsx",
   "src/languages.ts",
