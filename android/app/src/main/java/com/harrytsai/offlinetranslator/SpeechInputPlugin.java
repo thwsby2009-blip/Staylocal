@@ -1167,7 +1167,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private long systemAttempt = 0;
     private boolean systemLivePending = false;
     private boolean systemRetried = false;
-    private boolean systemEmittedSegments = false;
+    private final StringBuilder systemTranscript = new StringBuilder();
     private String systemBestPartial = "";
     private long systemT0;
     private int systemSamplesLen;
@@ -1175,8 +1175,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private long systemNextAt;
     private Runnable systemTimeout;
     private static final String TAG = "SpeechInputPlugin";
-    private static final int SYSTEM_QUEUE_MAX = 4;
-    private static final int SYSTEM_WINDOW_SECONDS = 6;
+    private static final int SYSTEM_QUEUE_MAX = 12;
     private static final class SysSeg {
         final float[] samples;
         final long t0;
@@ -1188,9 +1187,25 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         }
     }
     private final java.util.ArrayDeque<SysSeg> systemQueue = new java.util.ArrayDeque<>();
-    // Owned by the live capture thread while it is running.
-    private final java.util.ArrayList<float[]> systemWindowBuf = new java.util.ArrayList<>();
-    private int systemWindowLen = 0;
+    // Raw samples indexed by the same sample clock as the VAD.
+    private static final class RawHistory {
+        private final float[] ring = new float[SAMPLE_RATE * 45];
+        private long written;
+        void append(float[] samples) {
+            for (float sample : samples) {
+                ring[(int) (written % ring.length)] = sample;
+                written++;
+            }
+        }
+        float[] copy(long start, int length) {
+            if (start < Math.max(0, written - ring.length) || start + length > written)
+                return null;
+            float[] result = new float[length];
+            for (int i = 0; i < length; i++)
+                result[i] = ring[(int) ((start + i) % ring.length)];
+            return result;
+        }
+    }
 
     private File vadModelFile() {
         return new File(svDir(), "silero_vad.onnx");
@@ -1693,8 +1708,6 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 systemNextAt = 0;
                 systemFailedKeep = 0;
             });
-            systemWindowBuf.clear();
-            systemWindowLen = 0;
         } catch (Exception e) {
             call.reject("語音模型載入失敗：" + e.getMessage());
             return;
@@ -1713,7 +1726,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             // 上限依引擎：Parakeet 官方要求 15-20s 切段（模型頁實測：整段解碼 WER 66%，
             // 15s 切段 14.9%；切太碎會掉句首句尾的詞——2026-12-02 Meg Jay 首測 47% 碎率主因）。
             // Whisper 8s 上限是為它的重複迴圈幻覺調的；Parakeet 走 liveUseParakeet 分支時用長段。
-            svc.setMaxSpeechDuration(liveUseParakeet ? 15.0f : 8.0f);
+            svc.setMaxSpeechDuration(liveUseSystem ? 20.0f : (liveUseParakeet ? 15.0f : 8.0f));
 
             VadModelConfig vc = new VadModelConfig();
             vc.setSileroVadModelConfig(svc);
@@ -1869,6 +1882,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     /** 連續收音迴圈：AGC → VAD 句切 → Whisper／SenseVoice → liveSegment 事件 */
     private void liveLoop(AudioRecord rec, long captureGeneration) {
         final int frame = SAMPLE_RATE / 10; // 100ms
+        final RawHistory history = liveUseSystem ? new RawHistory() : null;
         short[] buf = new short[frame];
         float[] fbuf = new float[frame];
         try {
@@ -1878,27 +1892,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 for (int i = 0; i < n; i++) fbuf[i] = buf[i] / 32768.0f;
                 float[] raw = (n == frame) ? fbuf : java.util.Arrays.copyOf(fbuf, n);
                 if (liveUseSystem) {
-                    // 系統模式（第四版）：累積 RAW，滿 12s 包一窗派發——批次聽寫的已驗證節奏。
-                    // VAD 照樣餵 AGC（其他引擎路徑共用），但系統分支不再從 VAD 拿句子
-                    systemWindowBuf.add(java.util.Arrays.copyOf(raw, raw.length));
-                    systemWindowLen += raw.length;
-                    if (systemWindowLen >= SAMPLE_RATE * SYSTEM_WINDOW_SECONDS) {
-                        float[] win = new float[systemWindowLen];
-                        int w = 0;
-                        for (float[] fr : systemWindowBuf) {
-                            System.arraycopy(fr, 0, win, w, fr.length);
-                            w += fr.length;
-                        }
-                        systemWindowBuf.clear();
-                        systemWindowLen = 0;
-                        recognizeSegmentWithSystem(win, System.currentTimeMillis(), captureGeneration);
-                    }
-                    liveVad.acceptWaveform(applyAgc(raw));   // VAD 照餵（不取段）
-                    drainLiveSegments();
-                    continue;
+                    history.append(raw);
                 }
                 liveVad.acceptWaveform(applyAgc(raw));   // 先增益再餵 VAD
-                drainLiveSegments();
+                drainLiveSegments(history, captureGeneration);
             }
         } catch (Exception e) {
             JSObject p = new JSObject();
@@ -1910,19 +1907,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         try {
             if (liveVad != null) {
                 liveVad.flush();
-                drainLiveSegments();
-            }
-            // 系統模式：把最後不足 12s 的尾巴包成窗送出
-            if (liveUseSystem && systemWindowLen > SAMPLE_RATE / 4) {
-                float[] win = new float[systemWindowLen];
-                int w = 0;
-                for (float[] fr : systemWindowBuf) {
-                    System.arraycopy(fr, 0, win, w, fr.length);
-                    w += fr.length;
-                }
-                systemWindowBuf.clear();
-                systemWindowLen = 0;
-                recognizeSegmentWithSystem(win, System.currentTimeMillis(), captureGeneration);
+                drainLiveSegments(history, captureGeneration);
             }
         } catch (Exception ignored) {
         }
@@ -1939,16 +1924,23 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     }
 
     /** 取出 VAD 已切出的語段（已過前級 AGC）→ 逐句辨識 → 推事件 */
-    private void drainLiveSegments() {
+    private void drainLiveSegments(RawHistory history, long captureGeneration) {
         while (!liveVad.empty()) {
             SpeechSegment seg = liveVad.front();
             float[] samples = seg.getSamples();
+            long start = seg.getStart();
             liveVad.pop();
             if (samples == null) continue;
             if (samples.length < SAMPLE_RATE / 4) continue;                   // <0.25s 丟棄
             long t0 = System.currentTimeMillis();
             if (liveUseSystem) {
-                continue; // 第四版：系統模式不走 VAD 逐句（12s 窗在 liveLoop 直派）
+                float[] raw = history == null ? null : history.copy(start, samples.length);
+                if (raw == null) {
+                    android.util.Log.w(TAG, "system VAD raw history unavailable start=" + start);
+                    raw = samples;
+                }
+                recognizeSegmentWithSystem(raw, t0, captureGeneration);
+                continue;
             }
             String text = "";
             final OfflineRecognizer rec = liveUseParakeet ? parakeetRecognizer
@@ -2020,7 +2012,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
         systemSamplesLen = seg.samples.length;
         systemBestPartial = "";
         systemRetried = false;
-        systemEmittedSegments = false;
+        systemTranscript.setLength(0);
         try {
             // Apply one gain to the whole window to preserve speech dynamics.
             double rms = rmsOf(seg.samples);
@@ -2032,11 +2024,14 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
             android.util.Log.i(TAG, String.format(java.util.Locale.US,
                     "system input samples=%d rms=%.6f peak=%.4f gain=%.2f",
                     seg.samples.length, rms, peak, gain));
-            byte[] pcm = new byte[seg.samples.length * 2];
+            // Keep a little silence around the complete VAD utterance.
+            int paddingSamples = SAMPLE_RATE * 2 / 5;
+            byte[] pcm = new byte[(seg.samples.length + 2 * paddingSamples) * 2];
             for (int i = 0; i < seg.samples.length; i++) {
                 int v = Math.round(Math.max(-1f, Math.min(1f, seg.samples[i] * gain)) * 32767f);
-                pcm[2 * i] = (byte) v;
-                pcm[2 * i + 1] = (byte) (v >> 8);
+                int offset = 2 * (i + paddingSamples);
+                pcm[offset] = (byte) v;
+                pcm[offset + 1] = (byte) (v >> 8);
             }
             // A separate file for each window keeps an in-flight descriptor immutable.
             systemSegFile = File.createTempFile("live_seg_", ".pcm", getContext().getCacheDir());
@@ -2079,9 +2074,10 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                     String t = firstMatch(results);
                     android.util.Log.i(TAG, "system segment result attempt=" + attempt);
                     if (isUsableSystemText(t)) {
-                        systemEmittedSegments = true;
-                        android.util.Log.i(TAG, "system accepted segment chars=" + t.trim().length());
-                        emitSystemWindowText(t.trim());
+                        if (systemTranscript.length() > 0 && "ko".equals(liveLanguage))
+                            systemTranscript.append(' ');
+                        systemTranscript.append(t.trim());
+                        android.util.Log.i(TAG, "system buffered segment chars=" + t.trim().length());
                     } else {
                         android.util.Log.i(TAG, "system rejected segment chars=" + (t == null ? 0 : t.trim().length()));
                     }
@@ -2090,8 +2086,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 public void onEndOfSegmentedSession() {
                     if (!currentSystemAttempt(generation, attempt)) return;
                     android.util.Log.i(TAG, "system segmented end attempt=" + attempt);
-                    finishSystemSegment(generation, systemEmittedSegments ? "" : systemBestPartial,
-                            "segmented-end");
+                    finishSystemSegment(generation, systemBestPartial, "segmented-end");
                 }
                 public void onPartialResults(Bundle results) {
                     if (!currentSystemAttempt(generation, attempt)) return;
@@ -2101,7 +2096,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 }
                 public void onResults(Bundle results) {
                     if (!currentSystemAttempt(generation, attempt)) return;
-                    if (systemEmittedSegments) {
+                    if (systemTranscript.length() > 0) {
                         finishSystemSegment(generation, "", "segmented-end");
                         return;
                     }
@@ -2113,7 +2108,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                 public void onError(int error) {
                     if (!currentSystemAttempt(generation, attempt)) return;
                     android.util.Log.w(TAG, "system error=" + error + " attempt=" + attempt);
-                    if (!systemEmittedSegments && !systemRetried && (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                    if (systemTranscript.length() == 0 && !systemRetried && (error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
                             || error == SpeechRecognizer.ERROR_NO_MATCH)) {
                         systemRetried = true;
                         clearSystemAttempt();
@@ -2123,8 +2118,7 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
                                 startSystemAttempt(generation);
                         }, 150);
                     } else {
-                        finishSystemSegment(generation, systemEmittedSegments ? "" : systemBestPartial,
-                                "error-" + error);
+                        finishSystemSegment(generation, systemBestPartial, "error-" + error);
                     }
                 }
             });
@@ -2156,10 +2150,11 @@ public class SpeechInputPlugin extends Plugin implements RecognitionListener {
     private void finishSystemSegment(long generation, String text, String reason) {
         if (generation != systemGeneration || !systemLivePending) return;
         systemLivePending = false;
-        String t = text == null ? "" : text.trim();
+        String t = systemTranscript.length() > 0 ? systemTranscript.toString().trim()
+                : (text == null ? "" : text.trim());
         if (isUsableSystemText(t)) {
             emitSystemWindowText(t);
-        } else if (!systemEmittedSegments) {
+        } else {
             android.util.Log.i(TAG, "system window empty: " + reason);
             if ((reason.startsWith("error") || reason.equals("timeout")) && systemSegFile != null
                     && systemFailedKeep < 10) {
